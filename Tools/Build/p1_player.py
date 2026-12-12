@@ -50,7 +50,7 @@ errs=funcs(m,'''
   (if (> Loudness 0.0)
     (bind loc (Transformation|GetActorLocation :self $Hero))
     (bind rad (* Loudness $NoiseRange))
-    (AI|Perception|ReportNoiseEvent :NoiseLocation loc :Loudness Loudness :Instigator $Hero :MaxRange rad :Tag "Player")
+    (AI|Perception|ReportNoiseEvent :NoiseLocation loc :Loudness Loudness :Instigator $Hero :MaxRange rad :Tag "Noise")
     (if $DebugNoise
       (Rendering|Debug|DrawDebugSphere :Center loc :Radius rad :Segments 24 :LineColor "(R=1.0,G=0.6,B=0.1,A=1.0)" :Duration 0.6 :Thickness 2.0)))
 === StepLoudness | | Loudness:float

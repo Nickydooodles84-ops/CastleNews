@@ -48,7 +48,7 @@ def expand(c):
     c = re.sub(r';[^\n"]*$', '', c, flags=re.M)
     c = re.sub(r'\$(\w+)', r'(Variables|Default|Get\1)', c)
     c = re.sub(r'\(set (\w+)', r'(Variables|Default|Set\1', c)
-    return re.sub(r'\(call (\w+)', r'(CallFunction|\1', c)
+    return safe_returns(re.sub(r"\(call (\w+)", r"(CallFunction|\1", c))
 def fn(b, name, ins='', outs='', pure=False):
     """Declare a function (no body). ins/outs: 'A:float B:/Script/Engine.Actor'."""
     g = BT.add_function_graph(b, name); e = unreal.BlueprintGraphEditor.get_graph_editor(g)
@@ -76,7 +76,7 @@ def funcs(b, text):
     for n, i, o, body in parsed:
         try:
             if n == 'EventGraph': write(b, n, body)
-            else: write(b, n, '(fn %s (%s)\n%s)' % (n, ' '.join(s.split(':')[0] for s in i.split()), body))
+            else: write(b, n, '(fn %s (%s)\n%s)' % (n, ' '.join(s.split(':')[0] for s in i.split()), balance(body)))
         except Exception as e: errs.append(str(e)); log('FAIL ' + str(e))
     return errs
 def done(*bs):
@@ -147,3 +147,74 @@ def bind_input(b, action, comp_var, cls_tag, pinfuncs):
             gv = BT.create_node(g, 'Variables|Default|Get' + comp_var, unreal.IntPoint(x - 200, y + 90)); gi = BT._get_node_info(gv)
             BT.connect_pins(gi.output_pins[0].pin_id, next(p for p in ci.input_pins if p.name == 'self').pin_id)
         BT.connect_pins(next(p for p in BT._get_node_info(node).output_pins if p.name == pin).pin_id, ci.input_pins[0].pin_id); y += 180
+MEL = unreal.MaterialEditingLibrary
+def ph_mesh(name, src):
+    p = G + '/Placeholder/' + name
+    if not EAL.does_asset_exist(p): EAL.duplicate_asset(src, p); EAL.save_asset(p, False)
+    return load(p)
+def ph_mat(name, color, rough=.85, emissive=0.0, metal=0.0):
+    m = G + '/Placeholder/M_PH_Flat'
+    if not EAL.does_asset_exist(m):
+        a = new_asset(m, unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty
+        c = MEL.create_material_expression(a, unreal.MaterialExpressionVectorParameter, -500, 0); c.set_editor_property('parameter_name', 'Color')
+        MEL.connect_material_property(c, '', P.MP_BASE_COLOR)
+        def sc(n, d, y): e = MEL.create_material_expression(a, unreal.MaterialExpressionScalarParameter, -500, y); e.set_editor_property('parameter_name', n); e.set_editor_property('default_value', d); return e
+        MEL.connect_material_property(sc('Roughness', .85, 200), '', P.MP_ROUGHNESS); MEL.connect_material_property(sc('Metallic', 0., 300), '', P.MP_METALLIC)
+        mu = MEL.create_material_expression(a, unreal.MaterialExpressionMultiply, -250, 400); MEL.connect_material_expressions(c, '', mu, 'A'); MEL.connect_material_expressions(sc('Emissive', 0., 450), '', mu, 'B')
+        MEL.connect_material_property(mu, '', P.MP_EMISSIVE_COLOR)
+        for u in ('used_with_skeletal_mesh', 'used_with_niagara_sprites'): a.set_editor_property(u, True)
+        MEL.recompile_material(a); EAL.save_loaded_asset(a, False)
+    i = new_asset(G + '/Placeholder/' + name, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    MEL.set_material_instance_parent(i, load(m)); MEL.set_material_instance_vector_parameter_value(i, 'Color', unreal.LinearColor(*color))
+    for k, v in (('Roughness', rough), ('Metallic', metal), ('Emissive', emissive)): MEL.set_material_instance_scalar_parameter_value(i, k, v)
+    EAL.save_loaded_asset(i, False); return i
+def bind_comp_event(b, compname, template, event, func, pinmap):
+    """Component event -> own function; pinmap {event output pin: function input pin}."""
+    g = BT.get_graph(b, 'EventGraph')
+    for n in BT.find_nodes(g):
+        if event.lower() in BT._get_node_info(n).type_id.lower() and compname.lower() in str(n.get_node_title()).lower():
+            for p in BT._get_node_info(n).output_pins:
+                for c in p.connected_pins:
+                    try: BT.delete_node(c.node)
+                    except Exception: pass
+            BT.delete_node(n)
+    n = BT.add_component_bound_event(template, event, g); ni = BT._get_node_info(n)
+    c = BT.create_node(g, 'CallFunction|' + func, unreal.IntPoint(ni.position.x + 400, ni.position.y)); ci = BT._get_node_info(c)
+    BT.connect_pins(next(p for p in ni.output_pins if p.name == 'then').pin_id, ci.input_pins[0].pin_id)
+    for o, i in pinmap.items(): BT.connect_pins(next(p for p in ni.output_pins if p.name == o).pin_id, next(p for p in ci.input_pins if p.name == i).pin_id)
+def setprops(o, **k):
+    for a, v in k.items(): o.set_editor_property(a, v)
+def balance(s):
+    """Trim surplus / append missing closing parens at the very end of a body."""
+    d = 0; q = False
+    for ch in s:
+        if ch == '"': q = not q
+        elif not q: d += (ch == '(') - (ch == ')')
+    s = s.rstrip()
+    while d < 0 and s.endswith(')'): s = s[:-1].rstrip(); d += 1
+    return s + ')' * max(0, d)
+_RN = [0]
+def safe_returns(s):
+    """(return (expr)) -> (bind _rN (expr)) (return _rN), so impure calls inside get exec-wired."""
+    out = ''; i = 0
+    while True:
+        j = s.find('(return (', i)
+        if j < 0: return out + s[i:]
+        k = j + 8; args = []
+        while s[k] != ')':
+            if s[k].isspace(): k += 1; continue
+            a = k
+            if s[k] == '(':
+                d = 0
+                while True:
+                    d += (s[k] == '(') - (s[k] == ')'); k += 1
+                    if d == 0: break
+            elif s[k] == '"': k = s.index('"', k + 1) + 1
+            else:
+                while not s[k].isspace() and s[k] != ')': k += 1
+            args.append(s[a:k])
+        pre = ''; names = []
+        for a in args:
+            if a.startswith('('): _RN[0] += 1; n = 'retv%d' % _RN[0]; pre += '(bind %s %s)\n' % (n, a); names.append(n)
+            else: names.append(a)
+        out += s[i:j] + pre + '(return ' + ' '.join(names) + ')'; i = k + 1

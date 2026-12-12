@@ -4,8 +4,8 @@
 Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter` (the brief calls it BP_Hero).
 
 ## Status
-- Current phase: **3**
-- Last commit: Phase 2
+- Current phase: **4**
+- Last commit: Phase 3
 
 ## Phase 1 - Player feel
 - [x] Tight, low over-the-shoulder camera; right-shoulder offset; slight lag; no wall clipping in corridors
@@ -19,13 +19,13 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [x] Done when: smooth blends, fuel visibly shrinks the flame
 
 ## Phase 3 - Shambler AI
-- [ ] BP_Zombie_Shambler (Manny, green-grey) with AI Perception sight + hearing
-- [ ] Sight scaled by GetTorchVisibility()
-- [ ] Unaware / Suspicious / Hunting
-- [ ] Distinct sound loop per state
-- [ ] Lunge attack, 1 hit, cooldown
-- [ ] 2-3 Shamblers placed with patrol routes
-- [ ] Done when: sneak past in dark, noticed when running/raised torch, escape a hunt, get hit
+- [x] BP_Zombie_Shambler (Manny, green-grey) with AI Perception sight + hearing
+- [x] Sight scaled by GetTorchVisibility()
+- [x] Unaware / Suspicious / Hunting
+- [x] Distinct sound loop per state
+- [x] Lunge attack, 1 hit, cooldown
+- [x] 2-3 Shamblers placed with patrol routes
+- [x] Done when: sneak past in dark, noticed when running/raised torch, escape a hunt, get hit
 
 ## Phase 4 - Interaction, hiding, defence
 - [ ] BPI_Interactable + one interact input (E / A): task item, doors, hide
@@ -76,13 +76,29 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **Body hides when the camera is under 70 cm away** (hero backed into a corner).
 
 - **Torch needed no new work in Phase 2.** Every state, the fuel-driven flame and RefuelTorch() passed as built.
+- **Zombie brain = StateTree** (`ST_Shambler`) choosing between three states; the controller does the sensing on a 0.2 s timer, not Tick.
+- **Noise uses the perception tag "Noise"**, not gameplay tags (adding project gameplay tags needs the owner's OK).
+- **Throne room has no navmesh**, so zombies cannot path into it.
+- **Threat level:** Shamblers above the current threat start `Dormant` (hidden, no brain). Tasks wake them.
+- **Sight range = 150 cm (torch out) to 1000 cm (raised)**, 84 degree cone; hunting speed 100 is faster than the hero's walk (75) and slower than the run (200).
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
 - `/Game/CastleNews/Player/Torch/BPC_TorchController`: torch (already existed, verified in Phase 2).
 - Inputs: `IA_Sneak` (hold), `IA_SneakToggle` (pad) in `IMC_Default`.
+- `/Game/CastleNews/AI/BP_Zombie_Shambler`: mesh, anim Blueprint, sounds and all tunables in one place. Swap the character here. `DebugText` shows its state over its head.
+- `/Game/CastleNews/AI/BP_ShamblerController`, `ST_Shambler`, `STT_ShamblerState`, `STC_ShamblerWants`: the brain.
+- `/Game/CastleNews/AI/ABP_Shambler`, `BS_Shambler`: slowed Manny walk with a hunch and raised arms.
+- `/Game/CastleNews/AI/BP_PatrolPath`: edit `Points` (local space) on the placed actor.
+- Placed: Shambler_Courtyard, _Kitchen, _Chapel (awake), _Courtyard2, _Cellar (threat 1), _Cellar2 (threat 2).
+- `/Game/CastleNews/Audio/SFX_PH_*` (42 generated placeholders, sources in `SourceArt/Audio`); `/Game/CastleNews/Placeholder/` for meshes and materials.
 
 ## Art/Audio needed
 - [ ] Hero sneak cycle (now the walk at 0.6x rate)
+- [ ] Shambler character + shamble, idle, look-around, lunge and stagger anims (now tinted SKM_Manny with a bucket on its head)
+- [ ] Shambler voice loops: unaware, suspicious, hunting, stunned, plus attack (SFX_PH_Zombie_*)
+- [ ] Every other SFX_PH_* sound is a generated stand-in
 
 ## Known issues
+- StateTree setup traps (both hit in Phase 3): a null class in the tree's schema crashes the editor on StartLogic; condition nodes must read the controller from a "Context" category variable, not GetOuter.
+- Placeholder sounds have been generated and wired but never judged by ear.
