@@ -4,8 +4,8 @@
 Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter` (the brief calls it BP_Hero).
 
 ## Status
-- Current phase: **4**
-- Last commit: Phase 3
+- Current phase: **5**
+- Last commit: Phase 4
 
 ## Phase 1 - Player feel
 - [x] Tight, low over-the-shoulder camera; right-shoulder offset; slight lag; no wall clipping in corridors
@@ -28,12 +28,12 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [x] Done when: sneak past in dark, noticed when running/raised torch, escape a hunt, get hit
 
 ## Phase 4 - Interaction, hiding, defence
-- [ ] BPI_Interactable + one interact input (E / A): task item, doors, hide
-- [ ] Hide spots: cupboard, under table, tapestry; camera change; exit
-- [ ] Shove (Q / X): cone, knockback, ~1.5 s stun, cooldown
-- [ ] Throwables: pick up, aim, throw, loud impact
-- [ ] Close-range glint on interactables
-- [ ] Done when: all work against the zombies
+- [x] BPI_Interactable + one interact input (E / A): task item, doors, hide
+- [x] Hide spots: cupboard, under table, tapestry; camera change; exit
+- [x] Shove (Q / X): cone, knockback, ~1.5 s stun, cooldown
+- [x] Throwables: pick up, aim, throw, loud impact
+- [x] Close-range glint on interactables
+- [x] Done when: all work against the zombies
 
 ## Phase 5 - Health, death, checkpoints
 - [ ] 2 hits = down; limp, dark edges, heavy breathing; slow recovery; full at checkpoints
@@ -81,6 +81,13 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **Throne room has no navmesh**, so zombies cannot path into it.
 - **Threat level:** Shamblers above the current threat start `Dormant` (hidden, no brain). Tasks wake them.
 - **Sight range = 150 cm (torch out) to 1000 cm (raised)**, 84 degree cone; hunting speed 100 is faster than the hero's walk (75) and slower than the run (200).
+- **Noise radii corrected in Phase 4:** the engine multiplies a noise's range by loudness itself, so Phase 1 had applied it twice (walking only carried 75 cm). Measured now: walk 300, landing 600, run 1200.
+- **Hiding is not foolproof:** the hero breathes every 2.5 s; a zombie close enough to hear two breaths within 4 s drags them out.
+- **Doors stop zombies only for about 2 s** when hunting; they never cut the navmesh. Throne room door is zombie-proof. Chapel and Cellar doors start locked.
+- **Torch is snuffed while hiding** and relit on leaving.
+- **Gamepad jump moved to D-pad up**, because A is now interact.
+- **Hide spots moved off the courtyard TargetPoints to the walls** (same corners of the yard) so they do not block the doorway paths.
+- Pots and bones both shatter on impact (single use).
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
@@ -92,13 +99,20 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - `/Game/CastleNews/AI/BP_PatrolPath`: edit `Points` (local space) on the placed actor.
 - Placed: Shambler_Courtyard, _Kitchen, _Chapel (awake), _Courtyard2, _Cellar (threat 1), _Cellar2 (threat 2).
 - `/Game/CastleNews/Audio/SFX_PH_*` (42 generated placeholders, sources in `SourceArt/Audio`); `/Game/CastleNews/Placeholder/` for meshes and materials.
+- `/Game/CastleNews/Interact/BPI_Interactable` (CanInteract, Interact), `BP_InteractBase` (implements it; has the glint), children `BP_TaskItem`, `BP_HideSpot`, `BP_Throwable`, `BP_Door`.
+- `/Game/CastleNews/Player/BPC_Interaction`: focus, hiding, shove, aim/throw, carried items, all tunables.
+- Inputs: `IA_Interact` (E / A), `IA_Shove` (Q / X), `IA_Throw` (hold LMB / RT to aim, release to throw).
+- Level: `Door_*` (4), `Hide_*` (8), `Throw_*` (10), `Item_Goose`, `Item_Candle`, `Item_Shoe`. Placement script: `Tools/Build/p4_level.py`.
 
 ## Art/Audio needed
 - [ ] Hero sneak cycle (now the walk at 0.6x rate)
 - [ ] Shambler character + shamble, idle, look-around, lunge and stagger anims (now tinted SKM_Manny with a bucket on its head)
 - [ ] Shambler voice loops: unaware, suspicious, hunting, stunned, plus attack (SFX_PH_Zombie_*)
 - [ ] Every other SFX_PH_* sound is a generated stand-in
+- [ ] Hero anims: shove, pick up, aim, throw, get in/out of hiding (none play now; the hero only lunges)
+- [ ] Door, cupboard, tapestry, trestle table, pot, bone, goose, candle, left shoe models (SM_PH_* shapes now)
 
 ## Known issues
 - StateTree setup traps (both hit in Phase 3): a null class in the tree's schema crashes the editor on StartLogic; condition nodes must read the controller from a "Context" category variable, not GetOuter.
 - Placeholder sounds have been generated and wired but never judged by ear.
+- StateTree/Slate tooling cannot add an interface to a Blueprint from script; `BPI_Interactable` was added to `BP_InteractBase` through the editor's Class Settings. Children inherit it.

@@ -138,6 +138,8 @@ ThinkInterval float 0.2
 NoiseAlert float 0.35
 NoiseInstantRange float 180.0
 TimesSpotted int 0
+BreathHeardAt float -99.0
+FoundHidden bool False
 '''%(Z,HERO,G+'/Player/Torch/BPC_TorchController'))
 per=comp(c,unreal.AIPerceptionComponent,'Perception'); st=comp(c,unreal.StateTreeAIComponent,'Brain')
 def sense(k,**kw):
@@ -252,6 +254,14 @@ errs+=funcs(c,'''
     (else
       (bind close (< (Math|Vector|Distance(Vector) Where (Transformation|GetActorLocation :self $Z)) $NoiseInstantRange))
       (set Alert (Math|Float|Min(Float) :A (select close 0.9 0.75) :B (+ $Alert (+ $NoiseAlert (select close 0.3 0.0)))))
+      (if (and close (and (Class|BPThirdPersonCharacter|GetIsHidden :self $Hero) (< (call DistToHero) 150.0)))
+        (bind prev $BreathHeardAt)
+        (set FoundHidden (< (- (call Now) prev) 4.0))
+        (set BreathHeardAt (call Now))
+        (if $FoundHidden
+          (set BreathHeardAt -99.0)
+          (set Alert 1.0)
+          (Class|BPCInteraction|ExitHide :self (Class|BPThirdPersonCharacter|GetInteraction :self $Hero))))
       (if (!= $CurState 2)
         (set LastKnown Where)
         (if (== $CurState 1)
