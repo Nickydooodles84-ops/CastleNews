@@ -4,8 +4,8 @@
 Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter` (the brief calls it BP_Hero).
 
 ## Status
-- Current phase: **5**
-- Last commit: Phase 4
+- Current phase: **6**
+- Last commit: Phase 5
 
 ## Phase 1 - Player feel
 - [x] Tight, low over-the-shoulder camera; right-shoulder offset; slight lag; no wall clipping in corridors
@@ -36,10 +36,10 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [x] Done when: all work against the zombies
 
 ## Phase 5 - Health, death, checkpoints
-- [ ] 2 hits = down; limp, dark edges, heavy breathing; slow recovery; full at checkpoints
-- [ ] Death sting, fade, restart at checkpoint, world reset
-- [ ] Checkpoint volumes + throne-room autosave (task, doors, fuel)
-- [ ] Done when: hit, limp, die, respawn, quit and continue
+- [x] 2 hits = down; limp, dark edges, heavy breathing; slow recovery; full at checkpoints
+- [x] Death sting, fade, restart at checkpoint, world reset
+- [x] Checkpoint volumes + throne-room autosave (task, doors, fuel)
+- [x] Done when: hit, limp, die, respawn, quit and continue
 
 ## Phase 6 - Task loop
 - [ ] DA_Task data assets (name, scroll text, hint, requirement, target, reward, doors)
@@ -88,6 +88,12 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **Gamepad jump moved to D-pad up**, because A is now interact.
 - **Hide spots moved off the courtyard TargetPoints to the walls** (same corners of the yard) so they do not block the doorway paths.
 - Pots and bones both shatter on impact (single use).
+- **One load path:** death, quit-and-continue and (later) the menu all reload the level and let `BP_CastleGameMode` apply the save. The world therefore always resets (zombies, pots, doors shut); only checkpoint state survives.
+- **Starting the level continues from the save if there is one.** F9 starts a new game (temporary, until the Phase 8 menu).
+- **Items picked up after the last checkpoint go back to where they were** when you die.
+- **Torch comes back with at least 35% fuel** after a respawn, so a bad save cannot leave you stuck in the dark.
+- **Chapel and cellar zombies start further from the doors**, because you respawn at those doors.
+- Checkpoints show no message; a small candle on the floor lights up. They can be reused after 20 s.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
@@ -103,6 +109,9 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - `/Game/CastleNews/Player/BPC_Interaction`: focus, hiding, shove, aim/throw, carried items, all tunables.
 - Inputs: `IA_Interact` (E / A), `IA_Shove` (Q / X), `IA_Throw` (hold LMB / RT to aim, release to throw).
 - Level: `Door_*` (4), `Hide_*` (8), `Throw_*` (10), `Item_Goose`, `Item_Candle`, `Item_Shoe`. Placement script: `Tools/Build/p4_level.py`.
+- `/Game/CastleNews/Core/`: `BP_CastleGameMode` (task, threat, doors, save/load), `BP_CastleGameInstance` (StartFresh flag), `BP_CastleSave`, `BP_Checkpoint` (tick `SafeZone` for the throne room).
+- `/Game/CastleNews/Player/BPC_HeroHealth`: hits, limp, edges, breathing, recovery (45 s), death, NewGame. Hero also has `HurtPP` and `HurtBreath`.
+- Level: `Checkpoint_Throne`, `_Kitchen`, `_Chapel`, `_Cellar`.
 
 ## Art/Audio needed
 - [ ] Hero sneak cycle (now the walk at 0.6x rate)
@@ -111,6 +120,8 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [ ] Every other SFX_PH_* sound is a generated stand-in
 - [ ] Hero anims: shove, pick up, aim, throw, get in/out of hiding (none play now; the hero only lunges)
 - [ ] Door, cupboard, tapestry, trestle table, pot, bone, goose, candle, left shoe models (SM_PH_* shapes now)
+- [ ] Hero limp walk, hit reaction and death anims (now a pulsing walk speed and a ragdoll)
+- [ ] Death sting, hurt grunt, heavy breathing (SFX_PH_Death_Sting, _Hurt, _Breath_Heavy)
 
 ## Known issues
 - StateTree setup traps (both hit in Phase 3): a null class in the tree's schema crashes the editor on StartLogic; condition nodes must read the controller from a "Context" category variable, not GetOuter.
