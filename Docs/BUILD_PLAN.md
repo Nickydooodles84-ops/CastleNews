@@ -4,8 +4,8 @@
 Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter` (the brief calls it BP_Hero).
 
 ## Status
-- Current phase: **6**
-- Last commit: Phase 5
+- Current phase: **7**
+- Last commit: Phase 6
 
 ## Phase 1 - Player feel
 - [x] Tight, low over-the-shoulder camera; right-shoulder offset; slight lag; no wall clipping in corridors
@@ -42,13 +42,13 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [x] Done when: hit, limp, die, respawn, quit and continue
 
 ## Phase 6 - Task loop
-- [ ] DA_Task data assets (name, scroll text, hint, requirement, target, reward, doors)
-- [ ] King placeholder on throne: gives tasks, reacts to return
-- [ ] Task scroll, no markers or HUD
-- [ ] Throne room safe, warm, autosaves
-- [ ] Task 1 end to end; Tasks 2 and 3 as data
-- [ ] Each task raises threat and unlocks next area
-- [ ] Done when: full Task 1 loop incl. reward and save
+- [x] DA_Task data assets (name, scroll text, hint, requirement, target, reward, doors)
+- [x] King placeholder on throne: gives tasks, reacts to return
+- [x] Task scroll, no markers or HUD
+- [x] Throne room safe, warm, autosaves
+- [x] Task 1 end to end; Tasks 2 and 3 as data
+- [x] Each task raises threat and unlocks next area
+- [x] Done when: full Task 1 loop incl. reward and save
 
 ## CHECKPOINT A - stop and report
 
@@ -94,6 +94,12 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **Torch comes back with at least 35% fuel** after a respawn, so a bad save cannot leave you stuck in the dark.
 - **Chapel and cellar zombies start further from the doors**, because you respawn at those doors.
 - Checkpoints show no message; a small candle on the floor lights up. They can be reused after 20 s.
+- **Task flow lives in `BP_CastleGameMode`**: `TaskIndex` + `TaskStage` (0 = king has not asked yet, 1 = task active). Adding a task = make a `BP_TaskData` asset and add it to `Tasks`.
+- **A task item only exists in the world while its task is active.**
+- **Entering the throne room saves, heals and refills the torch.** The king calls you over if a task is waiting, and notices if you carry the item.
+- **The scroll does not pause the game** and does not stop you moving.
+- **Picking up the goose makes it honk** (loudness 0.5), so the return trip is hotter than the way out.
+- **Task order:** goose (kitchen) > chapel key, slower pitch, threat 1; candle (chapel) > cellar key, threat 2; left shoe (cellar) > end.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
@@ -112,6 +118,11 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - `/Game/CastleNews/Core/`: `BP_CastleGameMode` (task, threat, doors, save/load), `BP_CastleGameInstance` (StartFresh flag), `BP_CastleSave`, `BP_Checkpoint` (tick `SafeZone` for the throne room).
 - `/Game/CastleNews/Player/BPC_HeroHealth`: hits, limp, edges, breathing, recovery (45 s), death, NewGame. Hero also has `HurtPP` and `HurtBreath`.
 - Level: `Checkpoint_Throne`, `_Kitchen`, `_Chapel`, `_Cellar`.
+- `/Game/CastleNews/Tasks/`: `BP_TaskData` (class), `DA_Task_1_Goose`, `DA_Task_2_Candle`, `DA_Task_3_LeftShoe`. King lines are split with `|`.
+- `/Game/CastleNews/NPC/BP_King` (mesh, anim Blueprint, crown in one place), `ABP_King` (sitting pose, talking nod).
+- `/Game/CastleNews/Player/BPC_HeroUI` (subtitles, scroll), `/Game/CastleNews/UI/WBP_Subtitle`, `WBP_Scroll`. Input `IA_Scroll` (Tab / View).
+- Level: `King`, `Prop_Throne_Seat_PH` and two arms (the grey-box throne is a solid block with no seat).
+- Tests: `Tools/Build/t_route.py` plays Task 1 on foot with real inputs; `t_p6.py` checks every step. Delete `Saved/SaveGames/CastleSlot.sav` before either.
 
 ## Art/Audio needed
 - [ ] Hero sneak cycle (now the walk at 0.6x rate)
@@ -122,8 +133,15 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [ ] Door, cupboard, tapestry, trestle table, pot, bone, goose, candle, left shoe models (SM_PH_* shapes now)
 - [ ] Hero limp walk, hit reaction and death anims (now a pulsing walk speed and a ragdoll)
 - [ ] Death sting, hurt grunt, heavy breathing (SFX_PH_Death_Sting, _Hurt, _Breath_Heavy)
+- [ ] King character, crown, sit + talk anims, and a throne with a seat (now gold SKM_Manny, cylinder crown, cubes)
+- [ ] King's voice (SFX_PH_King_Mumble1-3)
+- [ ] Handwriting font and parchment texture for the scroll (now Roboto Italic on a flat colour)
+- [ ] **Final tasks 1-3 need writing** (task 1 is a draft; 2 and 3 are marked [PLACEHOLDER] in the text)
 
 ## Known issues
 - StateTree setup traps (both hit in Phase 3): a null class in the tree's schema crashes the editor on StartLogic; condition nodes must read the controller from a "Context" category variable, not GetOuter.
 - Placeholder sounds have been generated and wired but never judged by ear.
 - StateTree/Slate tooling cannot add an interface to a Blueprint from script; `BPI_Interactable` was added to `BP_InteractBase` through the editor's Class Settings. Children inherit it.
+- Tasks 2 and 3 use the same tested logic but have not been played on foot.
+- The first interact press while the king is calling you over only skips that line; press again to get the task.
+- Courtyard zombie wait times are random, so the Task 1 walk varies from run to run.

@@ -60,7 +60,7 @@ errs+=funcs(c,'''
       (Class|BPInteractBase|SetGlint :self It :On ok)
       (bind facing (Math|Vector|DotProduct (Math|Vector|Normalize (* to (Math|Vector|MakeVector :X 1.0 :Y 1.0 :Z 0.0))) (call ViewForward)))
       (bind score (* dist (- 1.7 facing)))
-      (if (and (and ok (< dist $Reach)) (and (< score $BestScore) (> facing -0.35)))
+      (if (and (and ok (< dist (+ $Reach (Class|BPInteractBase|GetExtraReach :self It)))) (and (< score $BestScore) (> facing -0.35)))
         (if (call Clear :It It :Goal goal)
           (set BestScore score)
           (set Cand It)

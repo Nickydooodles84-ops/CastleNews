@@ -30,6 +30,24 @@ class T:
     @staticmethod
     def shot(n): unreal.SystemLibrary.execute_console_command(T.world(), 'HighResShot 1280x720 filename=' + n)
     @staticmethod
+    def png(px, w, h, path):
+        import zlib, struct
+        raw = bytearray(); i = 0
+        for y in range(h):
+            raw.append(0)
+            for x in range(w): c = px[i]; i += 1; raw += bytes((c.r, c.g, c.b))
+        ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
+        open(path, 'wb').write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(bytes(raw), 6)) + ch(b'IEND', b''))
+    @staticmethod
+    def uishot(w, n):
+        """generator: photograph a live widget (it leaves the viewport). Saved/Screenshots/UI/<n>.png"""
+        c = unreal.load_asset('/Game/CastleNews/Dev/BP_UIPreview').generated_class(); h = T.hero(); tr = unreal.Transform(location=h.get_actor_location() + unreal.Vector(0, 0, 600))
+        gs = unreal.get_default_object(unreal.GameplayStatics); a = gs.call_method('BeginDeferredActorSpawnFromClass', (T.world(), c, tr, unreal.SpawnActorCollisionHandlingMethod.ALWAYS_SPAWN, None)); gs.call_method('FinishSpawningActor', (a, tr))
+        w.remove_from_parent(); w.set_visibility(unreal.SlateVisibility.VISIBLE); k = a.get_component_by_class(unreal.WidgetComponent); k.set_widget(w); k.request_redraw(); yield .6
+        rt = k.get_render_target(); T.log('ui rt %s' % rt)
+        if rt: T.png(unreal.RenderingLibrary.read_render_target(T.world(), rt, True), rt.size_x, rt.size_y, 'D:/UnrealProjects/CastleNews/CastleNews/Saved/Screenshots/UI/' + n + '.png')
+        a.destroy_actor(); yield .1
+    @staticmethod
     def cmd(c): unreal.SystemLibrary.execute_console_command(T.world(), c)
 def setp(o, k, v): o.set_editor_property(k, v, unreal.PropertyAccessChangeNotifyMode.NEVER)
 def _thr(v): unreal.load_object(None, '/Script/UnrealEd.Default__EditorPerformanceSettings').set_editor_property('bThrottleCPUWhenNotForeground', v)

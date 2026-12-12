@@ -7,7 +7,7 @@ for l,loc,yaw,safe,ext in (('Throne',(0,-1600,0),90,True,(585,585,200)),('Kitche
     if not a: a=EA.spawn_actor_from_class(load(CO+'BP_Checkpoint').generated_class(),V(*loc),R(yaw)); a.set_actor_label(n); a.set_folder_path('Gameplay/Checkpoint')
     a.set_actor_location_and_rotation(V(*loc),R(yaw),False,True); a.set_editor_property('CheckpointId',l); a.set_editor_property('SafeZone',safe)
     z=sub(a,'Zone')
-    if ext: z.set_box_extent(V(*ext)); sub(a,'Candle').set_visibility(False); sub(a,'RespawnPoint').set_world_location(V(-120,-1250,96),False,True); a.set_editor_property('RearmSeconds',2.0)
+    if ext: z.set_box_extent(V(*ext)); sub(a,'Candle').set_visibility(False); sub(a,'RespawnPoint').set_world_location(V(-300,-1200,96),False,True); a.set_editor_property('RearmSeconds',2.0)
     else: z.set_box_extent(V(90,120,150))
 # zombies start away from the doorways you respawn at
 for n,x,y in (('Shambler_Chapel',1900,-480),('Shambler_Cellar',0,1900),('Shambler_Cellar2',420,1850)): have[n].set_actor_location(V(x,y,92),False,True)

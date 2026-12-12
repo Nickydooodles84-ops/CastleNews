@@ -3,3 +3,5 @@ Editor-Python scripts that author the Blueprints. `cnlib.py` is the helper libra
 Run one from the editor console: `py "D:/UnrealProjects/CastleNews/CastleNews/Tools/Build/run.py" p1_player`. Output lines start with `CN| ` in the log.
 Graph text uses the Unreal MCP graph DSL plus shortcuts: `$Var` get, `(set Var x)` set, `(call Fn ..)` call own function.
 Re-running a script rewrites its graphs, so hand edits to those graphs are lost.
+Rebuild order matters where a later phase replaces an earlier function: after `p5_core` always run `p6_all2` (it rewrites StartRun, SyncItems, Enter, Activate). `compile_all` checks every Blueprint.
+Tests (`t_*.py`) run inside PIE and log `PT| ` lines. `cnui.py` builds widgets; `T.uishot` photographs one without needing window focus.

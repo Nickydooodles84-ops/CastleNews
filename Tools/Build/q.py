@@ -1,17 +1,5 @@
-h=load('/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter'); cd=unreal.get_default_object(h.generated_class())
-log(cd.mesh.get_editor_property('skeletal_mesh_asset')); log(cd.mesh.get_editor_property('skeletal_mesh_asset').get_editor_property('physics_asset'))
-t=load(G+'/Player/Torch/BPC_TorchController'); log([str(x) for x in BEL.list_member_variable_names(t,False)]); log([str(q.get_name()) for q in BT.list_graphs(t)])
-for n in ('Breath_Heavy','Zombie_Unaware','Death_Sting','Hurt','Torch_Light'):
-    s=load(G+'/Audio/SFX_PH_'+n); log('%s loop=%s dur=%.2f'%(n,s.get_editor_property('looping'),s.get_editor_property('duration')))
-w=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(); log(w.get_world_settings().get_editor_property('default_game_mode'))
-log([x for x in dir(unreal.GameMapsSettings) if 'game' in x.lower()])
-EA=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-log([(a.get_actor_label(),a.get_actor_location().to_tuple()) for a in EA.get_all_level_actors() if isinstance(a,(unreal.PlayerStart,unreal.PostProcessVolume,unreal.TargetPoint))])
-gm=bp(G+'/Core/BP_CastleGameMode','/Game/ThirdPerson/Blueprints/BP_ThirdPersonGameMode')
-gi=bp(G+'/Core/BP_CastleGameInstance','/Script/Engine.GameInstance'); sv=bp(G+'/Core/BP_CastleSave','/Script/Engine.SaveGame')
-vars(sv,'SaveVersion int 1\nTaskIndex int 0\nTaskStage int 0\nThreatLevel int 0\nUnlockedDoors string ""\nCarriedItems string ""\nFuel float 1.0\nSpawnLoc Vector\nSpawnYaw float 90.0\nCheckpointId string ""'); defaults(sv)
-hh=bp(G+'/Player/BPC_HeroHealth','/Script/Engine.ActorComponent'); cp=bp(G+'/Core/BP_Checkpoint','/Script/Engine.Actor')
-done(gm,gi,sv,hh,cp)
-find(h,'EventGraph','AnyDamage','EventBeginPlay')
-find(gm,'EventGraph','SaveGame','OpenLevel','GetCurrentLevelName','CameraFade','FadeOut','SetControlRotation','GetGameInstance','BlendWeight','SetSimulatePhysics','SetCollisionProfileName','FadeIn','DisableInput','DisableMovement','ActorBeginOverlap','Vector|Break','StopAnimMontage','GetGameMode')
-find(cp,'EventGraph','BeginOverlap','EndOverlap')
+EA=unreal.get_editor_subsystem(unreal.EditorActorSubsystem); V=unreal.Vector
+for a in EA.get_all_level_actors():
+    if a.get_actor_label()=='Checkpoint_Throne': c=[c for c in a.get_components_by_class(unreal.SceneComponent) if c.get_name()=='RespawnPoint'][0]; c.set_world_location(V(-300,-1200,96),False,True); log(c.get_world_location().to_tuple())
+log(unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level())
+for n,t in (('DA_Task_1_Goose','Reward: the chapel key, and slower-burning pitch.'),('DA_Task_2_Candle','[PLACEHOLDER] Reward: the cellar key.'),('DA_Task_3_LeftShoe',"[PLACEHOLDER] Reward: the King's gratitude.")): a=load(G+'/Tasks/'+n); a.set_editor_property('Reward',t); log(EAL.save_loaded_asset(a,False))

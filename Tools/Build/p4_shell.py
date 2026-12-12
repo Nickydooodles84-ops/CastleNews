@@ -2,7 +2,7 @@
 I=G+'/Interact/'; HERO='/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter'; SM='/Script/Engine.StaticMeshComponent'
 glow=ph_mat('MI_PH_Glint',(1.0,.72,.3,1),.5,9.0); ph_mat('MI_PH_Wood',(.16,.09,.045,1),.8); ph_mat('MI_PH_Pot',(.3,.13,.07,1),.7); ph_mat('MI_PH_Bone',(.55,.5,.38,1),.7); ph_mat('MI_PH_Cloth',(.25,.02,.03,1),.95); ph_mat('MI_PH_Black',(.004,.004,.004,1),1.0); ph_mat('MI_PH_Goose',(.75,.75,.7,1),.8); ph_mat('MI_PH_Aim',(1.0,.5,.15,1),.5,3.0)
 cube=ph_mesh('SM_PH_Cube','/Engine/BasicShapes/Cube'); sph=ph_mesh('SM_PH_Sphere','/Engine/BasicShapes/Sphere'); cyl=ph_mesh('SM_PH_Cylinder','/Engine/BasicShapes/Cylinder')
-b=load(I+'BP_InteractBase'); vars(b,'Enabled bool True\nNeedsHands bool False')
+b=load(I+'BP_InteractBase'); vars(b,'Enabled bool True\nNeedsHands bool False\nExtraReach float 0.0')
 comp(b,unreal.SceneComponent,'Root'); comp(b,unreal.StaticMeshComponent,'Mesh','Root'); g=comp(b,unreal.StaticMeshComponent,'Glint','Root')
 setprops(g,static_mesh=sph,relative_scale3d=unreal.Vector(.035,.035,.035),cast_shadow=False,visible=False); g.set_material(0,glow); g.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
 defaults(b); log(funcs(b,'''
