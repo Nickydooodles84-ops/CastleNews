@@ -4,8 +4,8 @@
 Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter` (the brief calls it BP_Hero).
 
 ## Status
-- Current phase: **2**
-- Last commit: Phase 1
+- Current phase: **3**
+- Last commit: Phase 2
 
 ## Phase 1 - Player feel
 - [x] Tight, low over-the-shoulder camera; right-shoulder offset; slight lag; no wall clipping in corridors
@@ -14,9 +14,9 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [x] Done when: cramped but readable, three speeds work, noise at the right loudness (debug spheres in PIE)
 
 ## Phase 2 - Torch
-- [ ] Verify states, flicker, fuel, GetTorchVisibility()
-- [ ] Raise RMB/LT, lower C/B toggle, hold F/Y snuff/relight, fuel only through flame, RefuelTorch()
-- [ ] Done when: smooth blends, fuel visibly shrinks the flame
+- [x] Verify states, flicker, fuel, GetTorchVisibility()
+- [x] Raise RMB/LT, lower C/B toggle, hold F/Y snuff/relight, fuel only through flame, RefuelTorch()
+- [x] Done when: smooth blends, fuel visibly shrinks the flame
 
 ## Phase 3 - Shambler AI
 - [ ] BP_Zombie_Shambler (Manny, green-grey) with AI Perception sight + hearing
@@ -74,6 +74,8 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **Noise radius = loudness x 1200 cm** (`NoiseRange` on BPC_HeroMovement): walk 300, landing 600, run 1200.
 - **Sneak beats run** if both are held.
 - **Body hides when the camera is under 70 cm away** (hero backed into a corner).
+
+- **Torch needed no new work in Phase 2.** Every state, the fuel-driven flame and RefuelTorch() passed as built.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
