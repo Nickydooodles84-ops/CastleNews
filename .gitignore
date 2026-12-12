@@ -1,0 +1,12 @@
+/Binaries/
+DerivedDataCache/
+/Intermediate/
+/Plugins/*/Intermediate/
+Saved/
+.vs/
+.vscode/
+*.sln
+*.slnx
+__pycache__/
+/Content/Developers/
+/Content/Collections/
