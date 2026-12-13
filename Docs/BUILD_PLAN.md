@@ -136,6 +136,8 @@ Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old
 - **Moved because v2 props or the stairwell covered them:** courtyard hide table (400,900), kitchen cupboard (-1480,525), cellar cupboard (-530,1395), chapel tapestry (1760,-568), three pots, and patrols Courtyard_B, Chapel, Cellar_A and Cellar_B.
 - **No fill lights added.** Torch and braziers were enough in all rooms.
 - **GB_Wall, GB_Floor, GB_Trim and GB_Prop do not exist as materials** (only as slot names), so those slots keep the default grid. `GB_Banner` and `GB_Roof` are in `Greybox/Materials`.
+- **Torch levels shifted down one step** (`g3_torch.py`, variables on `BPC_TorchController`): default = the old lowered look (about 128 lm, 650 cm), raised = the old default (320 lm, 1300 cm), lowered = almost out (about 19 lm, 325 cm). Fuel use and zombie sight per level are unchanged.
+- **Four faint moon shafts through real windows** (`Shaft_*`, `g3_shafts.py`): the king, the throne room door, the chapel altar, the chapel tapestry. Narrow shadowed spot lights, not a level-wide moon, so the sky, courtyard, kitchen and cellar stay black. Softens the earlier "torch is the only light" rule in those two rooms only.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
