@@ -130,7 +130,7 @@ Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old
 - **The editor now opens on `L_MainMenu`**, so Play starts at the menu. Open `L_Greybox_Slice` to play the level directly.
 - **Locked doors show two iron bars and a padlock** (placeholder cubes in `BP_Door`, shown while `Locked`). The rattle sound alone did not explain why a door would not open. No text or HUD added.
 - **Tapestries have a rod and gold trim** (`Deco_Tapestry_*`, `p8_readable.py`) because plain red panels next to doors looked like doors.
-- **Greybox v2: the layout is followed exactly** (334 pieces, checked by `g2_check`). Only `PlayerStart` was not moved: its layout spot (0,-1200) is where it was before Phase 5 moved it beside the table.
+- **Greybox v2: the layout is followed exactly** (334 pieces, checked by `g2_check`). Only `PlayerStart` was not moved: its layout spot (0,-1200) is 68 cm from the banquet table, and the level already had it beside the table at (-300,-1200).
 - **Invisible ramp on the cellar stairs** (`Ramp_CellarStairs`, blocks characters only) and navmesh climb limit 35 to 45 cm. The 25 cm steps on 29 cm treads are too steep for the navmesh on their own.
 - **Navmesh bounds are -350 to 400 cm, not up to the roofs.** Every floor is below 60 cm, so higher bounds would only bake wall tops and the kitchen roof. The throne room still has none, on purpose.
 - **Moved because v2 props or the stairwell covered them:** courtyard hide table (400,900), kitchen cupboard (-1480,525), cellar cupboard (-530,1395), chapel tapestry (1760,-568), three pots, and patrols Courtyard_B, Chapel, Cellar_A and Cellar_B.
