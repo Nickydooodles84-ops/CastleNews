@@ -58,10 +58,15 @@ def fn(b, name, ins='', outs='', pure=False):
             if BT._param_name_exists(g, n, i): continue
             (e.add_graph_input_parameter if i else e.add_graph_output_parameter)(n, ptype(t))
     BT_inv(b); return g
+AUDIO_FN = {'Audio|Components|Audio|' + n for n in ('FadeIn', 'FadeOut', 'AdjustVolume', 'SetVolumeMultiplier')}
+def make_node(graph, type_id, pos, *a, **k):
+    """create_node, but names that SynthComponent also owns resolve to AudioComponent."""
+    if type_id in AUDIO_FN: return BT.create_node(graph, type_id, pos, unreal.AudioComponent.static_class())
+    return BT.create_node(graph, type_id, pos, *a, **k)
 def write(b, graph, code):
     g = BT.get_graph(b, graph); code = expand(code)
     try:
-        _dsl.Transpiler(g, BT.create_node, BT.connect_pins, BT._get_node_info, BT.set_pin_value, lambda x: BT.find_nodes(x),
+        _dsl.Transpiler(g, make_node, BT.connect_pins, BT._get_node_info, BT.set_pin_value, lambda x: BT.find_nodes(x),
             delete_node_fn=BT.delete_node, find_node_types_fn=lambda f: BT.find_node_types(g, f)).transpile(code)
     except Exception as e: raise RuntimeError('%s.%s: %s' % (b.get_name(), graph, e))
 def funcs(b, text):

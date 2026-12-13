@@ -5,3 +5,7 @@ Graph text uses the Unreal MCP graph DSL plus shortcuts: `$Var` get, `(set Var x
 Re-running a script rewrites its graphs, so hand edits to those graphs are lost.
 Rebuild order matters where a later phase replaces an earlier function: after `p5_core` always run `p6_all2` (it rewrites StartRun, SyncItems, Enter, Activate). `compile_all` checks every Blueprint.
 Tests (`t_*.py`) run inside PIE and log `PT| ` lines. `cnui.py` builds widgets; `T.uishot` photographs one without needing window focus.
+Phase 7: `p7_all` = `p7_mat` + `p7_audio` + `p7_level`. After re-running `p1_player`, run `p7_audio` again (it replaces MoveTick and LandNoise).
+Perf: `p7_win 1920 1080`, start PIE in a floating window, run `t_perf`, then `csvperf.py <log> <csv>` with any Python; put the window back with `p7_win 1280 720`.
+Photos: `t_tour <prefix> normal,snuffed`, then `sheet.ps1 <prefix> <out.png>`.
+Setting variables on a placed actor re-runs its construction and resets component edits, so edit components last.

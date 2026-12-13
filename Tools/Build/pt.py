@@ -1,5 +1,5 @@
 # PIE test harness. Scenario files define `def scenario(T)` as a generator yielding seconds to wait.
-import unreal, time, traceback
+import unreal, time, traceback, gc
 class T:
     held = {}; real = False; last = 0; h = None; gen = None; wake = 0; t0 = 0
     @staticmethod
@@ -52,11 +52,11 @@ class T:
 def setp(o, k, v): o.set_editor_property(k, v, unreal.PropertyAccessChangeNotifyMode.NEVER)
 def _thr(v): unreal.load_object(None, '/Script/UnrealEd.Default__EditorPerformanceSettings').set_editor_property('bThrottleCPUWhenNotForeground', v)
 def _end(why):
-    unreal.unregister_slate_post_tick_callback(T.h); _thr(True); T.log('DONE ' + why)
+    unreal.unregister_slate_post_tick_callback(T.h); _thr(True); T.gen = None; T.held = {}; gc.collect(); T.log('DONE ' + why)
 def _tick(dt):
     try:
         if not T.world(): return _end('no world') if time.time() > T.t0 + 5 else None
-        s = T.sub()
+        s = T.sub() if T.held else None   # walks every UObject (~14 ms): only while an input is held
         for n, v in list(T.held.items()):
             if s: s.inject_input_vector_for_action(unreal.load_asset('/Game/Input/Actions/' + n), v, [], [])
         now = time.time() if T.real else unreal.GameplayStatics.get_time_seconds(T.world())

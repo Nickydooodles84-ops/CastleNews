@@ -4,8 +4,8 @@
 Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter` (the brief calls it BP_Hero).
 
 ## Status
-- Current phase: **7**
-- Last commit: Phase 6
+- Current phase: **8**
+- Last commit: Phase 7
 
 ## Phase 1 - Player feel
 - [x] Tight, low over-the-shoulder camera; right-shoulder offset; slight lag; no wall clipping in corridors
@@ -53,10 +53,10 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 ## CHECKPOINT A - stop and report
 
 ## Phase 7 - Atmosphere
-- [ ] Lumen, volumetric fog, dark interiors, dust + embers
-- [ ] Ambience per area, surface footsteps, torch crackle, stings
-- [ ] Perf: fps in PIE at 1080p, shadow-casting light cost
-- [ ] Done when: tense, torch is main light, stable fps
+- [x] Lumen, volumetric fog, dark interiors, dust + embers
+- [x] Ambience per area, surface footsteps, torch crackle, stings
+- [x] Perf: fps in PIE at 1080p, shadow-casting light cost
+- [x] Done when: tense, torch is main light, stable fps
 
 ## Phase 8 - Shell
 - [ ] Main menu, pause, settings, controller navigation
@@ -100,6 +100,11 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **The scroll does not pause the game** and does not stop you moving.
 - **Picking up the goose makes it honk** (loudness 0.5), so the return trip is hotter than the way out.
 - **Task order:** goose (kitchen) > chapel key, slower pitch, threat 1; candle (chapel) > cellar key, threat 2; left shoe (cellar) > end.
+- **Dark, not black.** The torch is the main light, but each room has one faint landmark (hearth, altar candle, cellar grate, moonlit windows) so sneaking with the torch out is readable.
+- **Torch light raised from 55 to 170 lumens, reach 600 to 950 cm.** Only the look changed; zombie sight still uses `GetTorchVisibility()`.
+- **Dust is a lit material**, so motes only show where light falls. It follows the hero, so one component covers every room.
+- **Footstep surface comes from the room's ambience zone**, not physical materials (the whole grey-box shares one material). Revisit when real materials arrive.
+- **Plain sound waves, no MetaSounds.** The placeholders did not need them.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
@@ -123,6 +128,10 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - `/Game/CastleNews/Player/BPC_HeroUI` (subtitles, scroll), `/Game/CastleNews/UI/WBP_Subtitle`, `WBP_Scroll`. Input `IA_Scroll` (Tab / View).
 - Level: `King`, `Prop_Throne_Seat_PH` and two arms (the grey-box throne is a solid block with no seat).
 - Tests: `Tools/Build/t_route.py` plays Task 1 on foot with real inputs; `t_p6.py` checks every step. Delete `Saved/SaveGames/CastleSlot.sav` before either.
+- `/Game/CastleNews/Player/BPC_HeroAudio`: footsteps by surface, landing, torch crackle (volume follows the flame), light/snuff sounds. All volumes are variables.
+- `/Game/CastleNews/Core/BP_AmbienceZone`: one per room (`Ambience_*`): loop, random one-shots, footstep surface (0 stone, 1 wood, 2 dirt).
+- `/Game/CastleNews/Placeholder/NS_PH_Dust`, `NS_PH_Embers`, `NS_PH_Fire`, `M_PH_Dust`.
+- Level folder `Atmosphere`: `PL_Accent_*`, `FX_Brazier_*`, `FX_Hearth_*`, `Ambience_*`. Tuning lives in `Tools/Build/p7_level.py`.
 
 ## Art/Audio needed
 - [ ] Hero sneak cycle (now the walk at 0.6x rate)
@@ -137,6 +146,8 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [ ] King's voice (SFX_PH_King_Mumble1-3)
 - [ ] Handwriting font and parchment texture for the scroll (now Roboto Italic on a flat colour)
 - [ ] **Final tasks 1-3 need writing** (task 1 is a draft; 2 and 3 are marked [PLACEHOLDER] in the text)
+- [ ] Dust, ember and brazier fire effects (NS_PH_*)
+- [ ] Room ambience loops, one-shots and footsteps per surface (SFX_PH_Amb_*, _Step_*, _Creak, _Drip, _Distant_Groan)
 
 ## Known issues
 - StateTree setup traps (both hit in Phase 3): a null class in the tree's schema crashes the editor on StartLogic; condition nodes must read the controller from a "Context" category variable, not GetOuter.
@@ -145,3 +156,6 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - Tasks 2 and 3 use the same tested logic but have not been played on foot.
 - The first interact press while the king is calling you over only skips that line; press again to get the task.
 - Courtyard zombie wait times are random, so the Task 1 walk varies from run to run.
+- **Performance (PIE, 1920x1080, RTX 3090 Ti, Ryzen 5950X, editor open):** about 100 fps in every room (84-105). GPU 7.5-9.2 ms. Shadow-casting lights cost 0.5-1.2 ms per room, 2.0 ms in the throne room (4 braziers); the torch's own shadow is 0.2-0.4 ms. Volumetric fog 0.6 ms. Not tested on a weaker GPU.
+- The editor crashed twice in Phase 7 inside python311.dll during garbage collection. `run.py` now clears its Python references after each script; it has not happened since, but the cause is inferred, not proven.
+- The three NS_PH_* systems were made through the Unreal MCP Niagara tools, so there is no script that rebuilds them.
