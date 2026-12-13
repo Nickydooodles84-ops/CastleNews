@@ -30,4 +30,17 @@ for n,loc,ext,loop,vol,surf,shots,lo,hi,sv in (
     for k,v in dict(LoopSound=A(loop),LoopVolume=vol,Surface=surf,OneShots=[A(x) for x in shots],ShotMin=float(lo),ShotMax=float(hi),ShotVolume=sv).items(): a.set_editor_property(k,v)
     # after the variables: setting those re-runs construction, which resets component edits
     b=a.get_component_by_class(unreal.BoxComponent); b.set_editor_property('relative_location',V(0,0,400)); b.set_editor_property('box_extent',V(ext,ext,420)); log('%s ext %s'%(n,a.get_component_by_class(unreal.BoxComponent).get_editor_property('box_extent').to_tuple()))
+# Pitch black outside, and the torch does the lighting (user's call after Checkpoint B). Moon, sky, room accents and the hearth fire are
+# switched off rather than deleted. Only the throne room braziers stay lit. Set DARK=False to get the moonlit version back.
+DARK=True
+def lit(a,on):
+    for c in a.get_components_by_class(unreal.SceneComponent): c.set_editor_property('visible',on)
+    a.set_editor_property('hidden',not on)
+for n in ('DirectionalLight','SkyLight','SkyAtmosphere','PL_Accent_Hearth','PL_Accent_Altar','PL_Accent_CellarGrate','PL_Accent_KitchenDoor','FX_Hearth_Embers','FX_Hearth_Fire'): lit(have[n],not DARK)
+for n in ('DirectionalLight','SkyLight'): have[n].light_component.set_editor_property('affects_world',not DARK)
+# the fog has a faint blue colour of its own that shows as sky; black keeps the fog but only where light hits it
+if DARK:
+    for k in ('fog_inscattering_luminance','directional_inscattering_luminance','sky_atmosphere_ambient_contribution_color_scale'):
+        try: f.component.set_editor_property(k,unreal.LinearColor(0,0,0,1)); log('fog %s black'%k)
+        except Exception as e: log('fog %s: %s'%(k,str(e)[:120]))
 log('level saved %s'%unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level())

@@ -103,11 +103,11 @@ pad(cnui.add(w,'TextBlock','Title','Col',var=True,text='Resident Medieval',font=
 x=cnui.add(w,'WidgetSwitcher','Pages','Col',var=True); x.get_editor_property('slot').set_size(FILL)
 for p in ('PageRoot','PageSettings','PageConfirm'): cnui.add(w,'VerticalBox',p,'Pages')
 cnui.add(w,'TextBlock','ConfirmText','PageConfirm',text='Start again from the beginning? The next save replaces your old one.',font=font(22),color_and_opacity=PALE,auto_wrap_text=True); pad(cnui.get(w,'ConfirmText'),18,0,0,24)
-RC=load(ROW).generated_class(); ROWS=[('Primary','PageRoot','Continue','primary',0),('New','PageRoot','New Game','new',0),('Settings','PageRoot','Settings','settings',0),('Quit','PageRoot','Quit','quit',0),
+RC=load(ROW).generated_class(); ROWS=[('Primary','PageRoot','Continue','primary',0),('Restart','PageRoot','Restart from Last Save','restart',0),('New','PageRoot','New Game','new',0),('Settings','PageRoot','Settings','settings',0),('Quit','PageRoot','Quit','quit',0),
  ('Quality','PageSettings','Graphics','quality',1),('Window','PageSettings','Display','window',1),('Res','PageSettings','Resolution','res',1),('Bright','PageSettings','Brightness','bright',1),('Master','PageSettings','Master volume','master',1),('Amb','PageSettings','Ambience','amb',1),('Fx','PageSettings','Effects','fx',1),('Voice','PageSettings','Voices','voice',1),('Subs','PageSettings','Subtitles','subs',1),('Back','PageSettings','Back','back',0),
  ('No','PageConfirm','No, go back','back',0),('Yes','PageConfirm','Yes, start again','confirm',0)]
 for n,pg,lab,key,val in ROWS:
-    x=cnui.add(w,RC,'Row_'+n,pg,var=True); setprops(x,Label=lab,Key=key,HasValue=bool(val)); pad(x,0,0,0,6)
+    x=cnui.add(w,RC,'Row_'+n,pg,var=True,index=1 if n=='Restart' else -1); setprops(x,Label=lab,Key=key,HasValue=bool(val)); pad(x,0,0,0,6)
 x=cnui.add(w,'TextBlock','Note','PageRoot',var=True,text='',font=font(17),color_and_opacity=SC(.55,.5,.42),auto_wrap_text=True); pad(x,18,24,0,0)
 cnui.add(w,'TextBlock','Keys','Col',text='Arrows or D-pad: move and change    Enter or A: select    Esc or B: back',font=font(15),color_and_opacity=SC(.45,.41,.35))
 vars(w,'InGame bool False\nPage int 0\nInst %s\nBackKeys struct:/Script/InputCore.Key[]\nPauseKeys struct:/Script/InputCore.Key[]'%GI); defaults(w); BEL.compile_blueprint(w); BT_inv(w)
@@ -141,7 +141,9 @@ errs+=funcs(w,('''
     (Class|WBPMenuRow|SetLabel :self R_Quit :T "Quit to Main Menu")
     (Widget|SetText(Text) :self NOTE_ :InText "The game saves in the throne room and when you pass a candle in a doorway.")
     (Game|SetGamePaused :bPaused true)
-    (else (Widget|SetIsEnabled :self R_Primary :bInIsEnabled (SaveGame|DoesSaveGameExist :SlotName (Class|BPCastleGameInstance|GetSlotName :self $Inst) :UserIndex 0))))
+    (else
+      (Widget|SetVisibility :self R_Restart :InVisibility "Collapsed")
+      (Widget|SetIsEnabled :self R_Primary :bInIsEnabled (SaveGame|DoesSaveGameExist :SlotName (Class|BPCastleGameInstance|GetSlotName :self $Inst) :UserIndex 0))))
   (Input|SetInputModeUIOnly :PlayerController PC_ :InWidgetToFocus self)
   (Class|PlayerController|SetShowMouseCursor :self PC_ :bShowMouseCursor true)
   (call ShowPage :P 0)
@@ -168,6 +170,7 @@ errs+=funcs(w,('''
     (else (Class|BPCastleGameInstance|StartLevel :self $Inst :Fresh true)))
 === Act | Key:string
   (if (== Key "primary") (call Primary))
+  (if (== Key "restart") (Class|BPCastleGameInstance|StartLevel :self $Inst :Fresh false))
   (if (== Key "new") (call NewGame))
   (if (== Key "settings") (call ShowPage :P 1))
   (if (== Key "quit") (call Quit))
@@ -177,7 +180,7 @@ errs+=funcs(w,('''
   (Class|BPCastleGameInstance|Nudge :self $Inst :Key Key :Dir Dir)
   (Audio|PlaySound2D :Sound "%s" :VolumeMultiplier 0.6)
   (call Refresh)
-'''%SFX('UI_Click')).replace('PC_',PC).replace('PAGES_',V('WBP_Menu','Pages')).replace('TITLE_',V('WBP_Menu','Title')).replace('NOTE_',V('WBP_Menu','Note')).replace('R_Quality',R('Quality')).replace('R_No)',R('No')+')').replace('R_Primary',R('Primary')).replace('R_New',R('New')).replace('R_Quit',R('Quit')))
+'''%SFX('UI_Click')).replace('PC_',PC).replace('PAGES_',V('WBP_Menu','Pages')).replace('TITLE_',V('WBP_Menu','Title')).replace('NOTE_',V('WBP_Menu','Note')).replace('R_Quality',R('Quality')).replace('R_No)',R('No')+')').replace('R_Primary',R('Primary')).replace('R_Restart',R('Restart')).replace('R_New',R('New')).replace('R_Quit',R('Quit')))
 override(w,'OnKeyDown','''(fn OnKeyDown (MyGeometry InKeyEvent)
   (if (or '''+HAS('BackKeys')+''' (and $InGame '''+HAS('PauseKeys')+'''))
     (call Back)

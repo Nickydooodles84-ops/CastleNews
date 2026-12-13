@@ -116,6 +116,10 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **Brightness is a gamma change** on `BP_SettingsRig`, one of which must be in every level. It also loads and applies all settings when a level starts.
 - **Key rebinding was left out.** It needs Enhanced Input's user-settings system on every mapping plus its own screen, so it is not the "simple" case the brief allowed for.
 - **The game boots to `L_MainMenu`.** Pressing Play in the editor still starts whichever level is open. The temporary F9 key is gone.
+- **Pitch black outside (replaces "Dark, not black").** Moon, sky light, sky, fog colour, the room accent lights and the kitchen hearth fire are off. The torch is the only light outside the throne room, whose braziers stay lit as the safe room. `DARK` in `p7_level.py` controls it.
+- **Torch raised again: 170 to 320 lumens, reach 950 to 1300 cm**, since nothing else helps it. Zombie sight is unchanged.
+- **Pause menu has "Restart from Last Save"**, next to New Game (start over).
+- **The editor now opens on `L_MainMenu`**, so Play starts at the menu. Open `L_Greybox_Slice` to play the level directly.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.

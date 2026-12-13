@@ -60,7 +60,7 @@ errs+=funcs(ha,'''
 defaults(ha); done(ha)
 comp(h,ha.generated_class(),'HeroAudio')
 du=comp(h,unreal.NiagaraComponent,'DustMotes'); setprops(du,asset=load(G+'/Placeholder/NS_PH_Dust'),relative_location=V(0,0,60))
-li=comp(h,unreal.PointLightComponent,'TorchLight'); setprops(li,intensity=170.0,attenuation_radius=950.0,volumetric_scattering_intensity=2.0)
+li=comp(h,unreal.PointLightComponent,'TorchLight'); setprops(li,intensity=320.0,attenuation_radius=1300.0,volumetric_scattering_intensity=1.4)
 done(h)
 m=load(PL+'BPC_HeroMovement'); HA='(Class|BPThirdPersonCharacter|GetHeroAudio :self $Hero)'
 errs+=funcs(m,'''
