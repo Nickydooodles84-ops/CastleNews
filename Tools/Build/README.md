@@ -17,3 +17,4 @@ A focused button swallows arrow keys, so a widget that wants left/right must use
 Greybox v2: `g2_import` (meshes), `g2_level` (geometry from layout.json), `g2_gameplay` (markers, gameplay, stair ramp, overhead camera lists), `g2_nav` (reload + nav rebuild; wait about 15 s), `g2_check`, `g2_save`. After re-running p3_level, p4_level, p5_level, p7_level or p8_readable run `g2_gameplay` and `g2_nav` again: those scripts hold the v1 positions.
 Walk test: `t_walk` (every room, the stairs, a zombie on the stairs). `t_photos` = unlit photos for gaps. `t_over` = overhead camera (press V while it waits).
 Lighting: `g3_torch` (torch levels), `g3_shafts [candelas] [fog]` (window shafts; open L_Greybox_Slice first). Photos: `t_shaft <prefix> [quick]`.
+Courtyard patrols: `g4_zombie` adds the third Shambler; `t_yard` measures how much of the yard the awake ones watch.

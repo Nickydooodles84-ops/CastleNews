@@ -138,6 +138,7 @@ Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old
 - **GB_Wall, GB_Floor, GB_Trim and GB_Prop do not exist as materials** (only as slot names), so those slots keep the default grid. `GB_Banner` and `GB_Roof` are in `Greybox/Materials`.
 - **Torch levels shifted down one step** (`g3_torch.py`, variables on `BPC_TorchController`): default = the old lowered look (about 128 lm, 650 cm), raised = the old default (320 lm, 1300 cm), lowered = almost out (about 19 lm, 325 cm). Fuel use and zombie sight per level are unchanged.
 - **Four faint moon shafts through real windows** (`Shaft_*`, `g3_shafts.py`): the king, the throne room door, the chapel altar, the chapel tapestry. Narrow shadowed spot lights, not a level-wide moon, so the sky, courtyard, kitchen and cellar stay black. Softens the earlier "torch is the only light" rule in those two rooms only.
+- **Third courtyard Shambler, awake from the start** (`Shambler_Courtyard3` on `Patrol_Courtyard_C`, `g4_zombie.py`). It sweeps east and south while the first does the north-west. Measured over 130 s: together they watch 97% of the yard (69% for the first alone), about 10 m apart on average. `Shambler_Courtyard2` still wakes after Task 1, making three.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
