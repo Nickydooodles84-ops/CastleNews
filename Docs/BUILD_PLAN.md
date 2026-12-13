@@ -4,8 +4,8 @@
 Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter` (the brief calls it BP_Hero).
 
 ## Status
-- Current phase: **8**
-- Last commit: Phase 7
+- Current phase: **9**
+- Last commit: Phase 8
 
 ## Phase 1 - Player feel
 - [x] Tight, low over-the-shoulder camera; right-shoulder offset; slight lag; no wall clipping in corridors
@@ -59,8 +59,8 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [x] Done when: tense, torch is main light, stable fps
 
 ## Phase 8 - Shell
-- [ ] Main menu, pause, settings, controller navigation
-- [ ] Done when: boots to menu, plays, pauses, saves, continues
+- [x] Main menu, pause, settings, controller navigation
+- [x] Done when: boots to menu, plays, pauses, saves, continues
 
 ## CHECKPOINT B - final report
 
@@ -105,6 +105,13 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **Dust is a lit material**, so motes only show where light falls. It follows the hero, so one component covers every room.
 - **Footstep surface comes from the room's ambience zone**, not physical materials (the whole grey-box shares one material). Revisit when real materials arrive.
 - **Plain sound waves, no MetaSounds.** The placeholders did not need them.
+- **One menu widget for the main menu and pause** (`WBP_Menu`), built from one row widget (`WBP_MenuRow`) that works with mouse, keyboard and controller.
+- **Pause is P or Start, also Esc.** In the editor Esc stops play, so use P there.
+- **New Game asks first** if a save exists, and the answer starts on "No". The old save is only replaced at the next save point.
+- **Settings are separate from the game save** (slot `Settings`); graphics, display and resolution use Unreal's own GameUserSettings.
+- **Brightness is a gamma change** on `BP_SettingsRig`, one of which must be in every level. It also loads and applies all settings when a level starts.
+- **Key rebinding was left out.** It needs Enhanced Input's user-settings system on every mapping plus its own screen, so it is not the "simple" case the brief allowed for.
+- **The game boots to `L_MainMenu`.** Pressing Play in the editor still starts whichever level is open. The temporary F9 key is gone.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
@@ -132,6 +139,9 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - `/Game/CastleNews/Core/BP_AmbienceZone`: one per room (`Ambience_*`): loop, random one-shots, footstep surface (0 stone, 1 wood, 2 dirt).
 - `/Game/CastleNews/Placeholder/NS_PH_Dust`, `NS_PH_Embers`, `NS_PH_Fire`, `M_PH_Dust`.
 - Level folder `Atmosphere`: `PL_Accent_*`, `FX_Brazier_*`, `FX_Hearth_*`, `Ambience_*`. Tuning lives in `Tools/Build/p7_level.py`.
+- `/Game/CastleNews/Maps/L_MainMenu`, `Core/BP_MenuGameMode`, `UI/WBP_Menu`, `UI/WBP_MenuRow`, `/Game/Input/Actions/IA_Pause`
+- `Core/BP_SettingsRig`, `Core/BP_SettingsSave`; settings logic is in `Core/BP_CastleGameInstance`
+- `Audio/SC_Ambience`, `SC_Effects`, `SC_Voice`, `SMX_Settings`. **Give every new sound one of these classes**, or the volume settings will not affect it.
 
 ## Art/Audio needed
 - [ ] Hero sneak cycle (now the walk at 0.6x rate)
@@ -148,6 +158,7 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [ ] **Final tasks 1-3 need writing** (task 1 is a draft; 2 and 3 are marked [PLACEHOLDER] in the text)
 - [ ] Dust, ember and brazier fire effects (NS_PH_*)
 - [ ] Room ambience loops, one-shots and footsteps per surface (SFX_PH_Amb_*, _Step_*, _Creak, _Drip, _Distant_Groan)
+- [ ] Main menu background, logo and fonts (now grey boxes and Roboto)
 
 ## Known issues
 - StateTree setup traps (both hit in Phase 3): a null class in the tree's schema crashes the editor on StartLogic; condition nodes must read the controller from a "Context" category variable, not GetOuter.
@@ -159,3 +170,7 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **Performance (PIE, 1920x1080, RTX 3090 Ti, Ryzen 5950X, editor open):** about 100 fps in every room (84-105). GPU 7.5-9.2 ms. Shadow-casting lights cost 0.5-1.2 ms per room, 2.0 ms in the throne room (4 braziers); the torch's own shadow is 0.2-0.4 ms. Volumetric fog 0.6 ms. Not tested on a weaker GPU.
 - The editor crashed twice in Phase 7 inside python311.dll during garbage collection. `run.py` now clears its Python references after each script; it has not happened since, but the cause is inferred, not proven.
 - The three NS_PH_* systems were made through the Unreal MCP Niagara tools, so there is no script that rebuilds them.
+- "Graphics" shows "Custom" until you pick a preset, if the engine's quality groups do not all match.
+- `compile_all` used to report 0 errors even when a Blueprint was broken, because the compile call does not raise. It now checks each Blueprint's status; all 36 pass.
+- No packaged build has been made. The shell was checked in a standalone game process run from the editor build.
+- Controller input was checked with simulated gamepad events, not a physical pad.

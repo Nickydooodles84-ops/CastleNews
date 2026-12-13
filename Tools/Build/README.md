@@ -9,3 +9,8 @@ Phase 7: `p7_all` = `p7_mat` + `p7_audio` + `p7_level`. After re-running `p1_pla
 Perf: `p7_win 1920 1080`, start PIE in a floating window, run `t_perf`, then `csvperf.py <log> <csv>` with any Python; put the window back with `p7_win 1280 720`.
 Photos: `t_tour <prefix> normal,snuffed`, then `sheet.ps1 <prefix> <out.png>`.
 Setting variables on a placed actor re-runs its construction and resets component edits, so edit components last.
+Phase 8: `p8_shell`, then `p8_menu` (`p8_all` runs both), then `p8_level` (switches level and comes back; refuses if the level has unsaved changes).
+`t_p8` logs menu state while you press keys. `t_vol` records the output at several volumes. `t_boot.py` runs in a standalone game: `UnrealEditor.exe <project> -game -windowed -ExecCmds="py <path>/t_boot.py"`.
+Tests overwrite `Saved/SaveGames/CastleSlot.sav`: back it up first and put it back after. Check no play session is already running before starting one.
+A focused button swallows arrow keys, so a widget that wants left/right must use OnPreviewKeyDown.
+`res.sh` is `out.sh` without repeated compiler noise.

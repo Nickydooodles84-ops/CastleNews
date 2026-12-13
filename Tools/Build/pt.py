@@ -52,8 +52,10 @@ class T:
 def setp(o, k, v): o.set_editor_property(k, v, unreal.PropertyAccessChangeNotifyMode.NEVER)
 def _thr(v): unreal.load_object(None, '/Script/UnrealEd.Default__EditorPerformanceSettings').set_editor_property('bThrottleCPUWhenNotForeground', v)
 def _end(why):
-    unreal.unregister_slate_post_tick_callback(T.h); _thr(True); T.gen = None; T.held = {}; gc.collect(); T.log('DONE ' + why)
+    while _H: unreal.unregister_slate_post_tick_callback(_H.pop())
+    _thr(True); T.gen = None; T.held = {}; gc.collect(); T.log('DONE ' + why)
 def _tick(dt):
+    if not T.gen: return   # already finished
     try:
         if not T.world(): return _end('no world') if time.time() > T.t0 + 5 else None
         s = T.sub() if T.held else None   # walks every UObject (~14 ms): only while an input is held
@@ -67,5 +69,7 @@ def _tick(dt):
     except Exception:
         for l in traceback.format_exc().split('\n')[-8:]: T.log('ERR ' + l)
         _end('error')
+_H = globals().get('_H', [])   # survives reload: a new test retires any test still running
 def start(scn):
-    T.held = {}; T.real = False; T.last = 0; T.t0 = time.time(); T.wake = 0; T.gen = scn(T); _thr(False); T.log('BEGIN'); T.h = unreal.register_slate_post_tick_callback(_tick)
+    while _H: unreal.unregister_slate_post_tick_callback(_H.pop())
+    T.held = {}; T.real = False; T.last = 0; T.t0 = time.time(); T.wake = 0; T.gen = scn(T); _thr(False); T.log('BEGIN'); T.h = unreal.register_slate_post_tick_callback(_tick); _H.append(T.h)

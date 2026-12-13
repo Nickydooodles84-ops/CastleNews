@@ -46,6 +46,7 @@ def defaults(b):
     for k, v in DEF.pop(b.get_path_name(), {}).items(): d.set_editor_property(k, v)
 def expand(c):
     c = re.sub(r';[^\n"]*$', '', c, flags=re.M)
+    c = re.sub(r'\(== (\w+) ("[^"]*")\)', r'(Utilities|String|EqualExactly(String) :A \1 :B \2)', c)   # == with a text literal
     c = re.sub(r'\$(\w+)', r'(Variables|Default|Get\1)', c)
     c = re.sub(r'\(set (\w+)', r'(Variables|Default|Set\1', c)
     return safe_returns(re.sub(r"\(call (\w+)", r"(CallFunction|\1", c))
@@ -84,10 +85,13 @@ def funcs(b, text):
             else: write(b, n, '(fn %s (%s)\n%s)' % (n, ' '.join(s.split(':')[0] for s in i.split()), balance(body)))
         except Exception as e: errs.append(str(e)); log('FAIL ' + str(e))
     return errs
+def bad_status(b): return b.get_editor_property('status') == unreal.BlueprintStatus.BS_ERROR   # compile_blueprint does not raise
 def done(*bs):
     ok = True
     for b in bs:
-        try: BT.compile_blueprint(b); s = 'OK'
+        try:
+            BT.compile_blueprint(b); s = 'OK'
+            if bad_status(b): s = 'ERR (see compiler errors above)'; ok = False
         except Exception as e: s = 'ERR ' + str(e)[:1500]; ok = False
         log('%s compile %s saved=%s' % (b.get_name(), s, EAL.save_loaded_asset(b, False)))
     return ok

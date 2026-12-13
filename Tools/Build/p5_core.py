@@ -220,6 +220,4 @@ errs+=funcs(cp,'''
       (if $SafeZone
         (Class|BPThirdPersonCharacter|SetInSafeZone :self who :InSafeZone false)))))
 '''%(HERO,HERO,SFX('Torch_Light'))); done(cp)
-# F9 = new game, until the Phase 8 menu
-ia('IA_DebugNewGame'); mapkeys(add=[('IA_DebugNewGame','F9')]); bind_input(h,'IA_DebugNewGame','Health','BPCHeroHealth',{'Started':'NewGame'}); done(h)
 for e in errs: log('ERR '+e)
