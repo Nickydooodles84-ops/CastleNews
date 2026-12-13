@@ -4,7 +4,7 @@
 Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter` (the brief calls it BP_Hero).
 
 ## Status
-- Current phase: **9**
+- Current phase: **CHECKPOINT B reached** (all 8 phases built; waiting for review)
 - Last commit: Phase 8
 
 ## Phase 1 - Player feel
@@ -63,6 +63,10 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - [x] Done when: boots to menu, plays, pauses, saves, continues
 
 ## CHECKPOINT B - final report
+- **Working:** boot to menu, new game, king's task, scroll, sneaking and torch, zombies, hiding, hurt/death/respawn, saving, task hand-in, pause, settings, continue.
+- **Final (systems, in grey-box):** movement and camera, torch, zombie senses and AI, interaction and hiding, health, saves, task flow, settings, menus.
+- **Placeholder:** every character, prop and effect (`SM_PH_*`, `MI_PH_*`, `NS_PH_*`), every sound (`SFX_PH_*`), the king's voice, fonts and menu backdrop, the text of tasks 2 and 3. Full list under "art and audio needed".
+- **Left for the vertical slice:** 1) art swaps, hero and zombie animations first; 2) write the real tasks 1-3; 3) record the king; 4) real sound; 5) physical materials for footsteps once surfaces exist; 6) a packaged build, and a frame-rate check on a weaker PC; 7) play it with a real controller; 8) key rebinding if wanted.
 
 ## Decisions
 - **Source control:** the project was in neither git nor Perforce, and the Perforce server set on this PC did not respond. Made a local git repo (LFS for binaries, no remote).
