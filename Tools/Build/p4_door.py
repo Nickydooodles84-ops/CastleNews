@@ -5,6 +5,10 @@ hg=comp(d,unreal.SceneComponent,'Hinge','Root'); setprops(hg,relative_location=V
 for n,loc,sc,mat in (('Panel',V(90,0,149),V(1.78,.12,2.97),'MI_PH_Wood'),('Bolt',V(160,0,110),V(.12,.22,.12),'MI_PH_Metal')):
     p=comp(d,unreal.StaticMeshComponent,n,'Hinge'); setprops(p,static_mesh=load(G+'/Placeholder/SM_PH_Cube'),relative_location=loc,relative_scale3d=sc,can_ever_affect_navigation=False); p.set_material(0,load(G+'/Placeholder/'+mat))
     if n=='Bolt': p.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+# iron bars across the door, on both faces, only while it is locked
+BARS=('BarLow','BarHigh','Padlock')
+for n,loc,sc in (('BarLow',V(90,0,85),V(1.95,.24,.13)),('BarHigh',V(90,0,190),V(1.95,.24,.13)),('Padlock',V(90,0,137),V(.26,.3,.3))):
+    p=comp(d,unreal.StaticMeshComponent,n,'Hinge'); setprops(p,static_mesh=load(G+'/Placeholder/SM_PH_Cube'),relative_location=loc,relative_scale3d=sc,can_ever_affect_navigation=False,visible=False); p.set_material(0,ph_mat('MI_PH_Iron',(.34,.35,.38,1),.45)); p.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
 cdp=unreal.get_default_object(d.generated_class())
 BEL.compile_blueprint(d); BT_inv(d); vars(d,'NoiseRangeDoor float 1200.0\nUnlockedOnce bool False')
 e=funcs(d,'''
@@ -25,8 +29,13 @@ e=funcs(d,'''
   (set IsOpen false)
   (set TargetYaw 0.0)
   (call StartSwing)
+=== ShowBars
+  (Rendering|SetVisibility :self $BarLow :bNewVisibility $Locked)
+  (Rendering|SetVisibility :self $BarHigh :bNewVisibility $Locked)
+  (Rendering|SetVisibility :self $Padlock :bNewVisibility $Locked)
 === Unlock
   (set Locked false)
+  (call ShowBars)
 === CheckZombie | Zed:%(Z)s
   (if (and (and (== (Class|BPZombieShambler|GetAIState :self Zed) 2) (not (Class|BPZombieShambler|GetStunned :self Zed))) (< (Math|Vector|VectorLengthXY (- (Transformation|GetActorLocation :self Zed) (Transformation|GetActorLocation))) 130.0))
     (set ZombieWait (+ $ZombieWait 0.4))
@@ -40,6 +49,7 @@ e=funcs(d,'''
         (:then (call CheckZombie :Zed zed)))))
 === EventGraph
 (event EventBeginPlay
+  (call ShowBars)
   (Transformation|AttachComponentToComponent :self $Glint :Parent $Hinge :LocationRule "KeepWorld" :RotationRule "KeepWorld" :ScaleRule "KeepWorld")
   (Utilities|Time|SetTimerbyFunctionName :Object self :FunctionName "ZombieCheck" :Time 0.4 :bLooping true))
 '''%dict(open=SFX('Door_Open'),att=ATT,Z=Z,ZC=ZC))

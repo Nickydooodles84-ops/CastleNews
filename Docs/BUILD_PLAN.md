@@ -120,6 +120,8 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **Torch raised again: 170 to 320 lumens, reach 950 to 1300 cm**, since nothing else helps it. Zombie sight is unchanged.
 - **Pause menu has "Restart from Last Save"**, next to New Game (start over).
 - **The editor now opens on `L_MainMenu`**, so Play starts at the menu. Open `L_Greybox_Slice` to play the level directly.
+- **Locked doors show two iron bars and a padlock** (placeholder cubes in `BP_Door`, shown while `Locked`). The rattle sound alone did not explain why a door would not open. No text or HUD added.
+- **Tapestries have a rod and gold trim** (`Deco_Tapestry_*`, `p8_readable.py`) because plain red panels next to doors looked like doors.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
