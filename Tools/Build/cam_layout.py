@@ -22,9 +22,9 @@ try:
         if a.get_class() != cls: continue
         n = a.get_actor_label(); r = ROOMS[n]; hide = []
         for s, m, o, zb in kit:
-            if m.startswith('SM_Ceiling'): hide.append(s)
+            if m.startswith(('SM_Ceiling','SM_Roof','SM_Tower','SM_BellTower','SM_Chimney','SM_Beam','SM_Banner','SM_Cellar_Arch','SM_Prop_PotRack','SM_Rood')): hide.append(s)   # greybox v2 overhead pieces
             elif m.startswith(('SM_Wall','SM_Pillar')):
-                if zb > 300: hide.append(s)
+                if zb > (0 if n == 'Cam_Cellar' else 300): hide.append(s)   # the cellar floor is at -300
                 elif not far(o.x,o.y,r) and blocks(o.x,o.y,r): hide.append(s)
                 elif m.startswith('SM_Pillar'):
                     if o.x < 0 and o.y > 0: hide.append(s)

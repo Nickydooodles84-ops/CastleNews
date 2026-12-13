@@ -5,7 +5,7 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 
 ## Status
 - Current phase: **CHECKPOINT B reached** (all 8 phases built; waiting for review)
-- Last commit: Phase 8
+- Last commit: Greybox v2 rebuild
 
 ## Phase 1 - Player feel
 - [x] Tight, low over-the-shoulder camera; right-shoulder offset; slight lag; no wall clipping in corridors
@@ -68,6 +68,14 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **Placeholder:** every character, prop and effect (`SM_PH_*`, `MI_PH_*`, `NS_PH_*`), every sound (`SFX_PH_*`), the king's voice, fonts and menu backdrop, the text of tasks 2 and 3. Full list under "art and audio needed".
 - **Left for the vertical slice:** 1) art swaps, hero and zombie animations first; 2) write the real tasks 1-3; 3) record the king; 4) real sound; 5) physical materials for footsteps once surfaces exist; 6) a packaged build, and a frame-rate check on a weaker PC; 7) play it with a real controller; 8) key rebinding if wanted.
 
+## Greybox v2 rebuild (done 2026-12-13)
+Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old level kept as `Maps/L_Greybox_Slice_v1_backup`.
+- [x] Import / reimport kit and props, materials, collision
+- [x] Rebuild geometry from layout.json
+- [x] Move markers and gameplay; cellar 3 m down
+- [x] NavMesh, lighting
+- [x] PIE walk-through and Task 1
+
 ## Decisions
 - **Source control:** the project was in neither git nor Perforce, and the Perforce server set on this PC did not respond. Made a local git repo (LFS for binaries, no remote).
 - **BP_Hero = BP_ThirdPersonCharacter.** Kept the existing Blueprint rather than renaming or duplicating it.
@@ -122,6 +130,12 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - **The editor now opens on `L_MainMenu`**, so Play starts at the menu. Open `L_Greybox_Slice` to play the level directly.
 - **Locked doors show two iron bars and a padlock** (placeholder cubes in `BP_Door`, shown while `Locked`). The rattle sound alone did not explain why a door would not open. No text or HUD added.
 - **Tapestries have a rod and gold trim** (`Deco_Tapestry_*`, `p8_readable.py`) because plain red panels next to doors looked like doors.
+- **Greybox v2: the layout is followed exactly** (334 pieces, checked by `g2_check`). Only `PlayerStart` was not moved: its layout spot (0,-1200) is where it was before Phase 5 moved it beside the table.
+- **Invisible ramp on the cellar stairs** (`Ramp_CellarStairs`, blocks characters only) and navmesh climb limit 35 to 45 cm. The 25 cm steps on 29 cm treads are too steep for the navmesh on their own.
+- **Navmesh bounds are -350 to 400 cm, not up to the roofs.** Every floor is below 60 cm, so higher bounds would only bake wall tops and the kitchen roof. The throne room still has none, on purpose.
+- **Moved because v2 props or the stairwell covered them:** courtyard hide table (400,900), kitchen cupboard (-1480,525), cellar cupboard (-530,1395), chapel tapestry (1760,-568), three pots, and patrols Courtyard_B, Chapel, Cellar_A and Cellar_B.
+- **No fill lights added.** Torch and braziers were enough in all rooms.
+- **GB_Wall, GB_Floor, GB_Trim and GB_Prop do not exist as materials** (only as slot names), so those slots keep the default grid. `GB_Banner` and `GB_Roof` are in `Greybox/Materials`.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
@@ -184,3 +198,7 @@ Level: `/Game/CastleNews/Maps/L_Greybox_Slice`. Player: `BP_ThirdPersonCharacter
 - `compile_all` used to report 0 errors even when a Blueprint was broken, because the compile call does not raise. It now checks each Blueprint's status; all 36 pass.
 - No packaged build has been made. The shell was checked in a standalone game process run from the editor build.
 - Controller input was checked with simulated gamepad events, not a physical pad.
+- `Prop_Banquet_Table` is sunk 67 cm into the floor in layout.json and cuts into the dais step, so it reads as a low slab. Looks like an accident in Blender; placed as exported.
+- Chapel carpet is 240 cm wide but the aisle is 180 cm, so it runs 30 cm under the pews on each side.
+- `HideSpot_2` marker (0,600) is now at the top of the cellar stairs. Nothing uses it.
+- The v1 backup level shares the re-imported meshes, so it shows v2 versions of them.

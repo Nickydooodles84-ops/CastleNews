@@ -14,3 +14,5 @@ Phase 8: `p8_shell`, then `p8_menu` (`p8_all` runs both), then `p8_level` (switc
 Tests overwrite `Saved/SaveGames/CastleSlot.sav`: back it up first and put it back after. Check no play session is already running before starting one.
 A focused button swallows arrow keys, so a widget that wants left/right must use OnPreviewKeyDown.
 `res.sh` is `out.sh` without repeated compiler noise.
+Greybox v2: `g2_import` (meshes), `g2_level` (geometry from layout.json), `g2_gameplay` (markers, gameplay, stair ramp, overhead camera lists), `g2_nav` (reload + nav rebuild; wait about 15 s), `g2_check`, `g2_save`. After re-running p3_level, p4_level, p5_level, p7_level or p8_readable run `g2_gameplay` and `g2_nav` again: those scripts hold the v1 positions.
+Walk test: `t_walk` (every room, the stairs, a zombie on the stairs). `t_photos` = unlit photos for gaps. `t_over` = overhead camera (press V while it waits).
