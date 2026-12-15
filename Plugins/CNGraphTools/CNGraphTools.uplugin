@@ -1,0 +1,13 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "CN Graph Tools",
+	"Description": "Editor-only helpers so build scripts (Tools/Build) can add anim state machine states and transitions from Python.",
+	"Category": "Editor",
+	"CanContainContent": false,
+	"EnabledByDefault": true,
+	"Modules": [
+		{ "Name": "CNGraphTools", "Type": "Editor", "LoadingPhase": "Default" }
+	]
+}

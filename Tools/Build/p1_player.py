@@ -96,7 +96,7 @@ if not errs:
         i=BT._get_node_info(n)
         if i.type_id in('|SetMaxWalkSpeed','|GetCharacterMovement','|GetRunSpeed','|GetWalkSpeed') and not any(p.connected_pins for p in list(i.input_pins)+list(i.output_pins) if p.type_id=='Exec'): BT.delete_node(n)
     arm=comp(h,unreal.SpringArmComponent,'CameraBoom'); cam=comp(h,unreal.CameraComponent,'FollowCamera')
-    for k,v in dict(target_arm_length=165.0,socket_offset=unreal.Vector(0,42,0),target_offset=unreal.Vector(0,0,38),enable_camera_lag=True,camera_lag_speed=14.0,camera_lag_max_distance=40.0,probe_size=14.0).items(): arm.set_editor_property(k,v)
+    for k,v in dict(target_arm_length=200.0,socket_offset=unreal.Vector(0,42,0),target_offset=unreal.Vector(0,0,38),enable_camera_lag=True,camera_lag_speed=14.0,camera_lag_max_distance=40.0,probe_size=14.0).items(): arm.set_editor_property(k,v)
     cam.set_editor_property('field_of_view',82.0)
     done(h)
     for n in BT.find_nodes(g):
