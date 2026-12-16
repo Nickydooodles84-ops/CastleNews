@@ -23,11 +23,14 @@ if mats[k].material_interface!=load(ZD+'/Meshes/ZOMBIE_Eyes'):
 log('eye panel slot %d = %s'%(k,sk.materials[k].material_interface.get_name()))
 # ---- offset in front of each eye, in eye-bone space (from a placed zombie in its reference pose) ----
 EA=unreal.get_editor_subsystem(unreal.EditorActorSubsystem); z=load(Z); zc=z.generated_class()
-x=next(a for a in EA.get_all_level_actors() if a.get_class()==zc); me=x.get_component_by_class(unreal.SkeletalMeshComponent); W=unreal.RelativeTransformSpace.RTS_WORLD
+x=next((a for a in EA.get_all_level_actors() if a.get_class()==zc),None); TMP=x is None   # zombies are spawned at runtime now: measure on a temporary one
+if TMP: x=EA.spawn_actor_from_class(zc,unreal.Vector(0,0,5000),unreal.Rotator())
+me=x.get_component_by_class(unreal.SkeletalMeshComponent); W=unreal.RelativeTransformSpace.RTS_WORLD
 fwd=x.get_actor_forward_vector(); OFF={'L':V(SIDE,FWD,UP),'R':V(-SIDE,FWD,UP)}   # eye bone space: +Y forward, +Z up, -X the zombie's right
 wp={s:me.get_socket_transform('CC_Base_%s_Eye'%s,W).transform_location(OFF[s]) for s in 'LR'}
 log('glow points %s cm apart, offset %s'%(round((wp['L']-wp['R']).length(),1),[round(v,1) for v in OFF['L'].to_tuple()]))
 ht=me.get_socket_transform('CC_Base_Head',W); LOFF=ht.inverse_transform_location((wp['L']+wp['R'])*0.5+fwd*6.0)
+if TMP: EA.destroy_actor(x)
 # ---- components on BP_Zombie_Shambler ---------------------------------
 ns=load(ZD+'/FX/NS_ZombieEyeWisp'); sph=load('/Engine/BasicShapes/Sphere')
 for side in 'LR':

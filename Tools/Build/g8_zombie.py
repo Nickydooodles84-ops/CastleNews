@@ -1,4 +1,4 @@
-# Zombie character: ABP_Zombie (Idle/Walk/Run state machine, two clip variants each) and BP_Zombie_Shambler switched from the mannequin to SK_Zombie.
+# Zombie character: ABP_Zombie (Idle/Walk/Run state machine, two clip variants each, play rate matched to ground speed) and BP_Zombie_Shambler switched from the mannequin to SK_Zombie.
 # Run g8_import first. Needs the CNGraphTools editor plugin (Plugins/CNGraphTools) to add states and transitions. Re-runnable.
 # ARGS: [wander speed] [chase speed]  (default 150 350)
 WANDER=float(ARGS[0]) if ARGS else 150.0; CHASE=float(ARGS[1]) if len(ARGS)>1 else 350.0
@@ -25,6 +25,8 @@ f=unreal.AnimBlueprintFactory(); f.set_editor_property('target_skeleton',sk); f.
 vars(a,'''
 Speed float 0.0
 Variant int 0
+WalkRate float 1.0   # Speed / the clip's authored ground speed: Walk1 12, Walk2 15, Run1 170, Run2 115 cm/s (literals below; ABP variable defaults do not stick)
+RunRate float 1.0
 ''')
 BEL.compile_blueprint(a); BT_inv(a)
 wipe(BT.get_graph(a,'EventGraph')); BT_inv(a)
@@ -32,7 +34,12 @@ write(a,'EventGraph','''(event EventBlueprintUpdateAnimation (DeltaTimeX)
   (bind o (Animation|TryGetPawnOwner))
   (Utilities|IsValid o
     (:"Is Valid"
-      (set Speed (Math|Vector|VectorLengthXY (Transformation|GetVelocity :self o))))))''')
+      (set Speed (Math|Vector|VectorLengthXY (Transformation|GetVelocity :self o)))
+      (set WalkRate (Math|Float|Clamp(Float) :Value (/ $Speed (select (== $Variant 0) 12.0 15.0)) :Min 0.75 :Max 1.5))
+      (set RunRate (Math|Float|Clamp(Float) :Value (/ $Speed (select (== $Variant 0) 170.0 115.0)) :Min 0.75 :Max 1.5))
+      (Class|SkeletalMeshComponent|SetGlobalAnimRateScale :self (Animation|GetOwningComponent) :GlobalAnimRateScale (select (< $Speed 3.0) 1.0 (select (> $Speed 55.0) $RunRate $WalkRate))))))''')
+# Play rate: Python cannot show a sequence player's hidden PlayRate pin, so the whole mesh's GlobalAnimRateScale follows the ground
+# speed instead (idle and stopped = 1.0; walk/run = speed / the clip's authored speed, 0.75-1.5) and the feet stay planted.
 g=BT.get_graph(a,'AnimGraph'); isroot=lambda n: inf(n).type_id=='Misc.|OutputPose'
 wipe(g,isroot); BT_inv(a); root=next(n for n in BT.find_nodes(g) if isroot(n))
 sm=BT.create_node(g,'Animation|StateMachines|StateMachine',Pt(-700,0)); sl=BT.create_node(g,"Animation|Montage|Slot'DefaultSlot'",Pt(-350,0))
@@ -51,8 +58,8 @@ for i,(name,cl) in enumerate(CLIPS.items()):
     BT.connect_pins(poseout(bl),posein(res))
     if i==0: log('blend pins %s'%[q.name for q in inf(bl).input_pins])
 assert GL.set_entry_state(smg,st['Idle'])
-for x,y,op,v in (('Idle','Walk','>',10.0),('Walk','Idle','<',10.0),('Walk','Run','>',250.0),('Run','Walk','<',230.0)):
-    t=GL.add_transition(st[x],st[y],0.25); assert t,'%s->%s'%(x,y); tg=GL.get_bound_graph(t); BT_inv(a)
+for x,y,op,v in (('Idle','Walk','>',3.0),('Walk','Idle','<',2.0),('Walk','Run','>',60.0),('Run','Walk','<',50.0)):
+    t=GL.add_transition(st[x],st[y],0.2); assert t,'%s->%s'%(x,y); tg=GL.get_bound_graph(t); BT_inv(a)
     res=next(n for n in BT.find_nodes(tg) if 'Result' in inf(n).type_id or 'Result' in n.get_class().get_name())
     gs=mk(tg,'Variables|Default|GetSpeed',Pt(-500,0)); c=mk(tg,'Utilities|Operators|%s'%('Greater(>)' if op=='>' else 'Less(<)'),Pt(-250,0))
     BT.connect_pins(inf(gs).output_pins[0].pin_id,pin(c,'A')); BT.set_pin_value(pin(c,'B'),str(v))
