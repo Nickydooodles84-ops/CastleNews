@@ -1,0 +1,9 @@
+{
+	"BuildId": "55116800",
+	"Modules": 
+	{
+		"KawaiiPhysics": "UnrealEditor-KawaiiPhysics.dll",
+		"KawaiiPhysicsEd": "UnrealEditor-KawaiiPhysicsEd.dll",
+		"KawaiiPhysicsSequencer": "UnrealEditor-KawaiiPhysicsSequencer.dll"
+	}
+}

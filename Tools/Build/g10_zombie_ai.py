@@ -2,7 +2,8 @@
 #  - speeds per clip set (walk 12/15, run 170/115 cm/s) so the feet do not slide; run only when the hero is seen within ChaseRange
 #  - unaware = idle 3-8 s, shuffle to a random reachable point within 250 cm of HomeLocation, never more than 300 cm away (walks home first)
 #  - suspicious = stop, face the noise / sighting for 1.5 s, then shuffle to it; hunting gives up after 4 s unseen or 1500 cm from home
-#  - BP_ZombieSpawner: N zombies at random navmesh points in a box, each with its own home, random clip set and the spawner's threat level
+#  - BP_ZombieSpawner: N zombies at random navmesh points in a box, each with its own home, random clip set and the spawner's threat level;
+#    Leash > 0 gives its zombies that LeashRadius (and ShuffleRadius 0.6 x Leash) instead of the zombie defaults (300 / 250)
 #  - spawners replace the individually placed Shamblers (courtyard 8+4, kitchen 6, chapel 6, cellar 4+4; the throne room stays safe)
 # Kept: torch-scaled sight, hide-spot breathing, doors, stun, attack and damage, task waking. Run after g8_zombie and g9_eyes, with L_Greybox_Slice open.
 # ARGS: 'nolevel' = only rebuild the Blueprints, leave the level alone.
@@ -52,8 +53,6 @@ for k,v in dict(IdleMin=3.0,IdleMax=8.0,LoseSightSeconds=4.0,AttackRange=120.0,S
 mv=zd.character_movement; setprops(mv,orient_rotation_to_movement=True,use_controller_desired_rotation=False,rotation_rate=unreal.Rotator(roll=0,pitch=0,yaw=120),braking_deceleration_walking=400.0,max_walk_speed=12.0)
 me=zd.mesh; setprops(me,enable_update_rate_optimizations=True,visibility_based_anim_tick_option=unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED)
 me.set_editor_property('generate_overlap_events',False)
-for n in ('EyeGlowL','EyeGlowR'):
-    g=next((x for x in [comp(z,unreal.StaticMeshComponent,n,'Mesh')]),None); g.set_editor_property('generate_overlap_events',False)
 log('zombie errs %s'%errs); ok=done(z)
 # ---- controller ---------------------------------------------------------
 vars(c,'''
@@ -164,6 +163,7 @@ Threat int 0
 KeepClear Vector
 KeepClearRadius float 0.0
 MinSpacing float 180.0
+Leash float 0.0
 Spawned /Script/Engine.Actor[]
 ''')
 area=comp(sp,unreal.BoxComponent,'Area'); setprops(area,line_thickness=4.0,shape_color=unreal.Color(r=90,g=255,b=110,a=255),hidden_in_game=True)
@@ -188,6 +188,9 @@ serrs=funcs(sp,'''
         (:then
           (Class|BPZombieShambler|SetThreatLevel :self zed :ThreatLevel $Threat)
           (Class|BPZombieShambler|ApplyThreatNow :self zed)
+          (if (> $Leash 0.0)
+            (Class|BPZombieShambler|SetLeashRadius :self zed :LeashRadius $Leash)
+            (Class|BPZombieShambler|SetShuffleRadius :self zed :ShuffleRadius (* $Leash 0.6)))
           (Utilities|Array|Add :TargetArray $Spawned :NewItem zed)
           (return true)))))
   (return false)

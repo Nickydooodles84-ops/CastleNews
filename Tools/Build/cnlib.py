@@ -7,7 +7,17 @@ AT = unreal.AssetToolsHelpers.get_asset_tools()
 G = '/Game/CastleNews'
 def log(s):
     for l in str(s).split('\n'): print('CN| ' + l)
+# Placeholder sounds replaced by real recordings (g12_audio consolidated each SFX_PH_ asset into its real one; the generated originals
+# are kept in Audio/Generated). load() follows this map so older scripts that name a placeholder still find its sound.
+AUDIO_REAL = {
+    'Amb_Cellar': 'SFX_Amb_Dungeon', 'Amb_Chapel': 'SFX_Amb_CastleDrone', 'Amb_Throne': 'SFX_Amb_RoomTone', 'Amb_Kitchen': 'SFX_Amb_RoomTone',
+    'Distant_Groan': 'SFX_Zombie_HordeMoan1', 'Torch_Loop': 'SFX_Torch_Loop',
+    'Zombie_Unaware': 'SFX_Zombie_Unaware', 'Zombie_Suspicious': 'SFX_Zombie_Suspicious', 'Zombie_Hunting': 'SFX_Zombie_Hunting',
+    'Zombie_Attack': 'SFX_Zombie_Attack', 'Zombie_Stunned': 'SFX_Zombie_Stunned'}
 def load(p):
+    k = p.rsplit('/', 1)[-1].split('.')[0]
+    if k.startswith('SFX_PH_') and k[7:] in AUDIO_REAL and not unreal.EditorAssetLibrary.does_asset_exist(p.split('.')[0]):
+        p = G + '/Audio/' + AUDIO_REAL[k[7:]]
     a = unreal.load_asset(p); assert a, 'missing ' + p; return a
 def cls(p):
     if isinstance(p, str):
@@ -59,7 +69,7 @@ def fn(b, name, ins='', outs='', pure=False):
             if BT._param_name_exists(g, n, i): continue
             (e.add_graph_input_parameter if i else e.add_graph_output_parameter)(n, ptype(t))
     BT_inv(b); return g
-AUDIO_FN = {'Audio|Components|Audio|' + n for n in ('FadeIn', 'FadeOut', 'AdjustVolume', 'SetVolumeMultiplier')}
+AUDIO_FN = {'Audio|Components|Audio|' + n for n in ('FadeIn', 'FadeOut', 'AdjustVolume', 'SetVolumeMultiplier', 'SetLowPassFilterFrequency', 'SetLowPassFilterEnabled')}
 def make_node(graph, type_id, pos, *a, **k):
     """create_node, but names that SynthComponent also owns resolve to AudioComponent."""
     if type_id in AUDIO_FN: return BT.create_node(graph, type_id, pos, unreal.AudioComponent.static_class())
