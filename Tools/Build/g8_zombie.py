@@ -25,7 +25,7 @@ f=unreal.AnimBlueprintFactory(); f.set_editor_property('target_skeleton',sk); f.
 vars(a,'''
 Speed float 0.0
 Variant int 0
-WalkRate float 1.0   # Speed / the clip's authored ground speed: Walk1 12, Walk2 15, Run1 170, Run2 115 cm/s (literals below; ABP variable defaults do not stick)
+WalkRate float 1.0   # Speed / the clip's authored ground speed: Walk1 27, Walk2 40 (new walks 2026-12-18), Run1 170, Run2 115 cm/s (literals below; ABP variable defaults do not stick)
 RunRate float 1.0
 ''')
 BEL.compile_blueprint(a); BT_inv(a)
@@ -35,7 +35,7 @@ write(a,'EventGraph','''(event EventBlueprintUpdateAnimation (DeltaTimeX)
   (Utilities|IsValid o
     (:"Is Valid"
       (set Speed (Math|Vector|VectorLengthXY (Transformation|GetVelocity :self o)))
-      (set WalkRate (Math|Float|Clamp(Float) :Value (/ $Speed (select (== $Variant 0) 12.0 15.0)) :Min 0.75 :Max 1.5))
+      (set WalkRate (Math|Float|Clamp(Float) :Value (/ $Speed (select (== $Variant 0) 27.0 40.0)) :Min 0.75 :Max 1.5))
       (set RunRate (Math|Float|Clamp(Float) :Value (/ $Speed (select (== $Variant 0) 170.0 115.0)) :Min 0.75 :Max 1.5))
       (Class|SkeletalMeshComponent|SetGlobalAnimRateScale :self (Animation|GetOwningComponent) :GlobalAnimRateScale (select (< $Speed 3.0) 1.0 (select (> $Speed 55.0) $RunRate $WalkRate))))))''')
 # Play rate: Python cannot show a sequence player's hidden PlayRate pin, so the whole mesh's GlobalAnimRateScale follows the ground

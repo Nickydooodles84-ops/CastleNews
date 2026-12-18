@@ -1,5 +1,5 @@
 # Zombie behaviour v2 on top of the Phase 3 brain (BP_ShamblerController + ST_Shambler, same three states):
-#  - speeds per clip set (walk 12/15, run 170/115 cm/s) so the feet do not slide; run only when the hero is seen within ChaseRange
+#  - speeds per clip set (walk 27/40, run 170/115 cm/s) so the feet do not slide; run only when the hero is seen within ChaseRange
 #  - unaware = idle 3-8 s, shuffle to a random reachable point within 250 cm of HomeLocation, never more than 300 cm away (walks home first)
 #  - suspicious = stop, face the noise / sighting for 1.5 s, then shuffle to it; hunting gives up after 4 s unseen or 1500 cm from home
 #  - BP_ZombieSpawner: N zombies at random navmesh points in a box, each with its own home, random clip set and the spawner's threat level;
@@ -12,11 +12,11 @@ CL=lambda p: '%s.%s_C'%(p,p.rsplit('/',1)[1])
 z=load(Z); c=load(C); errs=[]
 # ---- zombie body --------------------------------------------------------
 vars(z,'''
-WalkSpeedA float 12.0     # clip set 0 (Walk1/Run1) authored ground speeds, cm/s
+WalkSpeedA float 27.0     # clip set 0 (Walk1/Run1) authored ground speeds, cm/s (walks reimported 2026-12-18: g31_zombiewalk)
 RunSpeedA float 170.0
-WalkSpeedB float 15.0     # clip set 1 (Walk2/Run2)
+WalkSpeedB float 40.0     # clip set 1 (Walk2/Run2)
 RunSpeedB float 115.0
-WalkSpeed float 12.0
+WalkSpeed float 27.0
 RunSpeed float 170.0
 HomeLocation Vector
 ChaseRange float 600.0
@@ -49,8 +49,8 @@ errs+=funcs(z,'''
   (call ApplyThreatNow))
 ''')
 defaults(z); zd=unreal.get_default_object(z.generated_class())
-for k,v in dict(IdleMin=3.0,IdleMax=8.0,LoseSightSeconds=4.0,AttackRange=120.0,SightMax=900.0,PatrolSpeed=12.0,SearchSpeed=12.0,HuntSpeed=170.0).items(): zd.set_editor_property(k,v)
-mv=zd.character_movement; setprops(mv,orient_rotation_to_movement=True,use_controller_desired_rotation=False,rotation_rate=unreal.Rotator(roll=0,pitch=0,yaw=120),braking_deceleration_walking=400.0,max_walk_speed=12.0)
+for k,v in dict(IdleMin=3.0,IdleMax=8.0,LoseSightSeconds=4.0,AttackRange=120.0,SightMax=900.0,PatrolSpeed=27.0,SearchSpeed=27.0,HuntSpeed=170.0).items(): zd.set_editor_property(k,v)
+mv=zd.character_movement; setprops(mv,orient_rotation_to_movement=True,use_controller_desired_rotation=False,rotation_rate=unreal.Rotator(roll=0,pitch=0,yaw=120),braking_deceleration_walking=400.0,max_walk_speed=27.0)
 me=zd.mesh; setprops(me,enable_update_rate_optimizations=True,visibility_based_anim_tick_option=unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED)
 me.set_editor_property('generate_overlap_events',False)
 log('zombie errs %s'%errs); ok=done(z)
