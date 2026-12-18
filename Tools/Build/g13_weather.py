@@ -1,4 +1,5 @@
 # Thunderstorm from the SoStylized pack ("Stylized Dynamic Weather and Sky", /Game/SoStylized; user's request, 2026-12-16).
+# SUPERSEDED 2026-12-18 by g17_stylizedsky: the pack sky (StylizedSky) now runs the whole storm and the Weather actor is gone from L_Greybox_Slice.
 # The pack's sky actor (BP_StylizedSky) is not used: it brings its own sun, moon, skylight, fog and post-process and would undo the
 # pitch-black night of g11_dark. BP_Weather drives the pack's pieces instead. ARGS: any of audio, level, clean (default all three).
 #   audio: BP_Weather -
