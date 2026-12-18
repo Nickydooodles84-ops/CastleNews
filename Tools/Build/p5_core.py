@@ -1,4 +1,6 @@
 # Phase 5: hero health, checkpoints, save/respawn. One path for death and Continue: reload the level, then apply the save.
+# NOTE (2026-12-18): g25_health rewrites TakeHit, Recover, Wound and Die here into 100-point health. Re-running this script brings back the
+# 2-hit version: run g25_health logic ui keys after it.
 HERO='/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter'; CO=G+'/Core/'; I=G+'/Interact/'; V=unreal.Vector; SFX=lambda n: G+'/Audio/SFX_PH_%s.SFX_PH_%s'%(n,n); C=lambda p: p+'.'+p.rsplit('/',1)[1]+'_C'
 GM,GI,SV,CP=[CO+x for x in('BP_CastleGameMode','BP_CastleGameInstance','BP_CastleSave','BP_Checkpoint')]; HH=G+'/Player/BPC_HeroHealth'; Z=G+'/AI/BP_Zombie_Shambler'
 h=load(HERO); gm=load(GM); gi=load(GI); sv=load(SV); cp=load(CP); hh=load(HH); ti=load(I+'BP_TaskItem'); errs=[]

@@ -15,7 +15,7 @@ def room(l):
     return 'courtyard'
 def scenario(T):
     yield 2.0; h=T.hero(); zs=T.all(ZP); w=T.world()
-    pt.setp(T.comp(h,G+'/Player/BPC_HeroHealth'),'MaxHits',99)   # the hero survives the chase checks
+    pt.setp(T.comp(h,G+'/Player/BPC_HeroHealth'),'Invincible',True)   # the hero survives the chase checks
     pt.setp(h,'InSafeZone',True)
     by={}
     for z in zs: by.setdefault(room(z.get_actor_location()),[]).append(z)

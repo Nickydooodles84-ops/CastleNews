@@ -196,6 +196,89 @@ Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old
   - A first try with three spot lights outside the gallery windows (`g19_galleryshafts`) was removed: the user did not like how they lit the outside of the wall.
   - **Sconces dimmer and wider:** `SconceLight` 5 lm, attenuation 400 cm, on `BP_Sconce` and all 10 placed sconces (`g18_sconce`; was 40 lm, 180 cm).
   - **Do not re-run** `g3_shafts`, `g7_sky`, `g11_dark`, `g13_weather level`, `g17_stylizedsky`, `g19_galleryshafts`, `g21_moon` or `p7_level`, or the tests `t_weather`, `t_zones`, `t_fog`: they expect removed actors or put back what was replaced.
+- **Throne room brightness, measured (2026-12-18; user: "too bright").** Measured in PIE from the game camera at the spawn (`q_thronebright`), comparing the average brightness of the viewport. Exposure is locked at 1.5 by `PPV_NightExposure`; Ultra Dynamic Sky's own exposure post-process ties with it at priority 1 but switching it off changed nothing.
+
+  | Test | Mean brightness (0-255) | Linear light |
+  |---|---|---|
+  | As built | 116 | 0.258 |
+  | `PL_Brazier_00` off (1.6 m from the spawn) | 75 | 0.120 |
+  | All four braziers off | 31 | 0.037 |
+  | Hero torch off | 116 | 0.258 |
+  | Sky exposure override off | 116 | 0.259 |
+  | Braziers at 600 lm / 700 cm | 100 | 0.207 |
+  | Braziers at 250 lm / 600 cm | 87 | 0.169 |
+
+  - The braziers (`PL_Brazier_00/01/10/11`, plain point lights, 1500 lm, 840 cm) are about 85% of the light at the spawn; the near one alone is about half. The torch is unlit at the spawn and makes no difference. The fireplace flame lights (`Fire_Throne_*`) are off in play.
+  - **No sconces are inside the throne room.** The ten `Sconce_*` are in the courtyard (4), the kitchen, chapel and cellar (one each) and the dungeon (3). `Sconce_Yard_Throne` stands by the old throne door in the courtyard, about 9 m below the room.
+  - The bright walls sit in the tonemapper's highlight compression, so cutting the braziers to a sixth darkens the view only by about a quarter.
+  - **`BP_Sconce_Interior`** (`/Game/CastleNews/Interact/`, `g20_interior sconce`): a child of `BP_Sconce` with instance-editable `LightLumens` / `LightRadius` (default 2 lm / 300 cm). Not placed anywhere yet: there was nothing in the throne room to swap. Outdoor and corridor sconces stay `BP_Sconce`, 5 lm / 400 cm.
+  - **Braziers dimmed (applied 2026-12-18, user confirmed):** all four `PL_Brazier_*` 250 lm / 600 cm (were 1500 / 840), `g20_interior brazier` (or `brazier=<lm>/<cm>`). Checked in PIE: view at the spawn 88 (was 116), matching the preview.
+- **Shove a bit stronger (2026-12-18; user: "only a small bump").** `g22_shove`; all tuning on `BPC_Interaction` (see `Tools/Build/README.md`).
+
+  | Value | Was | Now |
+  |---|---|---|
+  | `ShovePush` (sideways launch, cm/s) | 430 | 530 (+23%) |
+  | `ShoveLift` (upward launch, cm/s; new variable, was typed into the `ShoveOne` graph) | 130 | 160 (+23%) |
+  | `ShoveRange` (cm) | 175 | 190 (+8.6%) |
+  | `ShoveCone`, `ShoveCooldown`, zombie `StunSeconds`, hero lunge 220 cm/s | 0.45, 2.0 s, 1.5 s | unchanged |
+
+  - Measured with `t_shove` (PIE, zombie 120 cm in front): knocked back +126 cm before, +190 cm after (lifted 8 → 13 cm); stun about 1.37 s both times. The distance grows about with the square of the push, so +23% force gives about +50% distance. If that is more than a small bump, `g22_shove 475 145 190` (+10% force) gives about +23% distance.
+- **More throwables in the courtyard (2026-12-18).** `g23_yardthrow`: 12 more `BP_Throwable` (same class and behaviour), `Throw_Yard_*`, Outliner folder `Props/Throwables`. Courtyard now has 16 (the 4 older `Throw_Pot_00/01/03`, `Throw_Bone_02` stay in `Gameplay/Throwable`). There are no barrels in the courtyard, so they sit by the crates, cart, well, arcade pillars and walls. Meshes do not affect navigation: no nav rebuild.
+
+  | Type | Look | Breaks | Heard out to | Placed |
+  |---|---|---|---|---|
+  | Bottle (new) | thin cylinder, `MI_PH_Metal` | yes | 1500 cm | `Bottle_01` (-790, -640), `Bottle_02` (-520, 825), `Bottle_03` (700, 880) |
+  | Rock (new) | flat sphere, `MI_PH_MenuStone`, stone thud | no | 900 cm (`LureRange` 1800) | `Rock_01` (-610, -790), `Rock_02` (680, -580), `Rock_03` (-940, -215) |
+  | Turnip (new) | sphere, `MI_PH_Bone`, dirt thud | no | 450 cm (`LureRange` 900) | `Turnip_01` (765, -425), `Turnip_02` (-765, 470), `Turnip_03` (610, 860) |
+  | Pot | as before | yes | 1500 cm | `Pot_01` (-245, -695), `Pot_02` (550, 550) |
+  | Bone | as before | yes | 1500 cm | `Bone_01` (245, -695) |
+
+  - Checked in PIE (`t_yardthrow`): rock, turnip and bottle pick up with E and their own prompt, throw, and lure zombies; rock and turnip stay at floor height, bottle smashes.
+- **Player health in points (2026-12-18).** `g25_health`, built onto Phase 5's `BPC_HeroHealth` (user's choices: 100 health, 20 per bite so 5 bites kill, wound effects at 40 or below, checkpoints heal to full, no 45 s self-heal).
+  - Already there and kept: hurt sound, 1.2 s invulnerability after a hit, no hits while hidden or down, wound effects (limp, red vignette, heavy breathing), death (input and movement off, ragdoll, death sting, 1.6 s fade, level reload after 2.8 s, back at the last checkpoint with the save), checkpoints clearing wounds.
+  - New: `Health` / `MaxHealth`, `DamageHero` / `HealHero` (clamped), `OnHealthChanged` / `OnDied` dispatchers, the hero passing the real damage amount, zombie `AttackDamage` 20 (was 1 and ignored), `WBP_HealthBar` (placeholder: brass frame, dark well, red fill, bottom-left above the torch gauge, updated by `OnHealthChanged` only), debug keys F7 hurt 20 / F8 heal 20.
+  - Checked in PIE (`t_health`): bar follows every change (1.00 / 0.80 / 0.40 ...); two hits in the same instant count once; wound effects on at 40, off at 60; a zombie's own attack takes 20; checkpoint `Recover` back to 100; at 0 the hero goes down and `Deaths` +1.
+  - Death/restart is the Phase 5 flow, unchanged. Its look is placeholder (fade to black, no death screen).
+  - Before shipping: remove the F7/F8 debug keys (`IA_DebugHurt`, `IA_DebugHeal`).
+  - `t_p5` is out of date (expects death after two hits); seven older tests now use `Invincible` instead of `MaxHits` 999.
+- **Health pickups: apples (2026-12-18).** `g26_apple`: `BP_Pickup_Apple` heals 25 (`HealHero`), auto on overlap, never at full health (taken as soon as the hero, still standing in it, is hurt). Bob/turn, gold glint, faint red glow; `SFX_PH_Pickup`; disappears. Placeholder mesh; swap with `AppleMesh` + `AppleScale` + `UseAppleMesh`. 8 placed, Outliner `Gameplay/Pickups`, none in the throne room:
+
+  | Apple | Position (x, y, z) | Sits on |
+  |---|---|---|
+  | `Apple_Kitchen_Table` | (-1525, 160, 90) | east edge of the kitchen table |
+  | `Apple_Kitchen_Barrel` | (-1980, 492, 110) | barrel K1, north-east kitchen corner |
+  | `Apple_Yard_Crate0` | (668, -500, 100) | crate 0, south-east courtyard |
+  | `Apple_Yard_Crate3` | (615, 715, 100) | crate 3, north-east courtyard |
+  | `Apple_Cellar_Barrels` | (-392, 1484, -189) | front barrel of the west barrel stack |
+  | `Apple_Cellar_Corner` | (432, 2032, -189) | barrel 3, north-east cellar corner |
+  | `Apple_Gallery_Corner` | (-545, -660, 800) | floor, gallery west end by the window wall |
+  | `Apple_Dungeon_Corner` | (-548, -1742, -800) | floor, dungeon west wall by the cell bars |
+
+  - Checked in PIE (`t_apple`): all 8 reachable by the hero's capsule and heal 50 -> 75; at full health the kitchen apple stays, then is eaten within 0.3 s of a hit. Crate 2 was tried first and dropped: an arcade pillar leaves a 40 cm gap in front of it.
+  - Eaten apples stay eaten (user, 2026-12-18), through death, and through Continue once a checkpoint has saved; New Game brings them all back. The list is in the game instance (`EatenApples`), copied into checkpoint saves. Apples eaten after the last checkpoint stay eaten after a death, but come back if the game is quit and continued. Checked in PIE (`t_appledeath`): 2 eaten → die → reload → 6 apples; New Game → 8; checkpoint save → new session → that apple still gone.
+  - Placeholder pickup sound (`SFX_PH_Pickup`); a crunch would suit it better.
+- **Brick kit walls (2026-12-18).** The four kit walls were reimported as baked bricks (doorway now 280 cm high, window opening z 80-280, lancet 80 cm wide with its sill at 80 cm). Layout unchanged (429 actors match by name, transform and mesh). Nav rebuilt; every zombie patrol leg and room route is complete; the hero walks through all 5 `SM_Wall_Door_4m` doorways both ways, `Throne_Door_Gallery` included.
+  - Open (Blender bake): the bricks leave small see-through pockets where brick courses cross, about 5 x 5 cm, at the same spots on every copy (plain wall: x ~40/160/280/400 at z ~80, 117, 282, 317; about 0.7 % of its face), and hairline vertical joints. At 26 outside corners the pockets of the two walls line up at z ~117, so light can pass through the corner. Floors and wall bases are closed. A backing core inside the bricks, or closing the cross joints, would fix it.
+- **Brick towers and slatted gallery roof (2026-12-18 b).** Reimported the 4 brick walls (hand-edited), `SM_Tower_Round_Crenel` (4080 tris), `_Cone` (4596), `SM_Tower_Spiral` (10282), `SM_BellTower_Chapel` (3096), all one `GB_Wall` slot; new `SM_Roof_Planks_4x4` (1056 tris, `GB_Wood`, new placeholder material). `Gallery_Ceiling_-6/-2/2/End` now use the plank roof. Nav rebuilt; both routes walked with real input, no stuck spots (courtyard -> spiral -> dungeon -> back up -> gallery -> throne room; throne room -> gallery -> spiral -> courtyard).
+  - The towers have no `GB_Floor` slot (the FBX files contain only `GB_Wall`); their floors at z 0 are there and use the wall material.
+  - Hollow towers now show what solid ones hid: the courtyard walls run on to each round tower's centre, so about 2 m of every joining wall stands inside the shell (seen through the slits). Trim them in Blender if that matters.
+  - Seams: `Gallery_Wall_End` (780, -600, z 800) ends in open air short of the stair tower (nothing solid along its line for 3 m; same layout as before); light passes at 120-280 cm. Leaks at the spiral tower join (1000, -720) at z 200 are probably a slit or brick pocket next to the joint. The NE stairwell opening (205-310 deg) now reaches the shell (the old tower had a ledge at r 250, z -50).
+- **Three-state torch (2026-12-18).** `g28_torch3`. Default = Normal, Raised = Raised, Snuffed = Lowered; Out stays (no flame). State and `OnTorchStateChanged(NewState, OldState)` live on the hero's `TorchController` component; all values in its class defaults.
+
+  | | Light (full fuel) | Flame | Zombie sight (x) | Lose target |
+  |---|---|---|---|---|
+  | Default | 128 lm / 390 cm (unchanged) | 0.5 | 600 cm (1.0) | 4 s |
+  | Raised | 320 lm / 780 cm (2.5x / 2x Default, unchanged), lifted 25 cm | 1.0 | 900 cm (1.5) | 4 s |
+  | Snuffed, indoors | 11 lm / 195 cm (was 19 lm) | 0.12 (was 0.2) | 300 cm (0.5) | 2 s (0.5) |
+  | Snuffed, under open sky | 34 lm / 390 cm | 0.12 | 300 cm | 2 s |
+  | Out | none | 0 | 150 cm (0.25) | 2 s |
+
+  - Controls unchanged: hold right mouse / LT = Raised (release = Default); C / B = Snuffed toggle (again = Default); hold F / Y = put out / relight (Out). Raising while Snuffed goes to Raised; releasing goes to Default.
+  - Lightning (UDW `Lightning Flash Started`): while Snuffed the glow jumps to 6x light / 2x radius and fades over 1.2 s. Heavy rain (UDW `Get Rain Amount` >= 6 of 10) with the hero under open sky: Raised drops to Default ("The rain beats the raised torch down.") and cannot be raised there; indoors it can. The storm preset is at rain 10, so the courtyard currently never allows Raised.
+  - Zombie hearing (700 cm, footstep noise) is not scaled by torch state. The perception sight cap stays 900 (= Raised at full fuel).
+  - `ABP_Hero`: Raise layer from `CC_Base_L_Clavicle`, Snuff layer from `CC_Base_Spine01`, 0.2 s blend; placeholder evaluators (`A_Hero_Idle`) with weights held at 0 until the clips are in (README: Three-state torch).
+  - Checked in PIE (`t_torch3`): broadcast follows each change; ABP alphas reach 1 in 0.2 s; zombie sight 594 / 884 / 292 cm, lose time 4 / 4 / 2 s; forced and real flashes boost Snuffed (4 real flashes in 15 s); courtyard raise refused (rain 10, outdoors), throne room raise allowed.
+  - Look: the storm leaves the courtyard dark even with the Default torch (viewport mean 19 Default vs 13 Snuffed of 255); the cupped torch only lights the ground near the hero. Making the yard readable needs more moon/sky light (UDW night brightness or `Moonlight`), not done.
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
@@ -247,6 +330,7 @@ Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old
 ## Known issues
 - **Spiral stair headroom: fixed 2026-12-17.** The stairwell hole in the NE tower's ground floor (the floor disc inside `SM_Spiral_Stairs`) ended at 280 degrees, leaving 180 cm of headroom over the -200 step, exactly the hero's height. Re-exported from Blender ("Fix 17 Dec 2026" in the export README), re-imported with `g15_import SM_Spiral_Stairs`, navmesh rebuilt with `g2_nav`. `q_hole` now reads open from 205 to about 315 degrees, so the step under the edge is -275 (255 cm headroom). `q_coinc`: the stair's floor and `Floor_Courtyard_024` only meet along the seams at 90 and 180 degrees and no longer overlap. `t_dungeon`: hero down the whole lower flight and back up with no teleport, stuck 0 times. Navmesh: yard to stair foot is a full path. `t_zstair`: a zombie walks down to the last treads and back up.
 - **No navmesh link between the NE tower's foot and the tunnel (found 2026-12-17, not caused by the stair fix).** The stair's floor disc is round (r 252 round 1000,-1000), but `Dungeon_Tunnel_Floor` ends square at x 800. In the south half of the bottom doorway that leaves a strip about 30 cm wide with no floor, just `Earth_Floor` 40 cm below. Where the two floors do meet, the overlap is only about 18 cm wide (y -1135 to -1153 at x 800), narrower than a zombie. The hero can walk through, but paths from the tower to the tunnel or dungeon stop at (817,-1140) (`q_navlink`, `q_navmap`). A zombie sent there walks down, finds no way on and re-paths back up the stair. Fix: extend the tunnel floor about 50 cm east under the doorway (to x 850) in Blender, or give the stair's floor disc a square tongue out to the tunnel. `g15_level` syncs greybox pieces to layout.json by name, so change it in Blender, not only in the level.
+- **Thrown items falling through the floor: fixed 2026-12-18 (`g24_settle`).** A thrown turnip once fell through the courtyard floor (1 of 7 throws of non-breaking items; never reproduced, so the exact trigger is unproven). Testing also showed that landed rocks and turnips rolled on at throw speed into the walls, and that the actor stayed at the throw point while its mesh flew off. Now a non-breaking item, once it lands, ignores pawns, is heavily damped (linear 4, angular 8), and within about 1 s turns its physics off and moves the actor to where it lies. Checked in PIE (`t_yardthrow`): items skid 8-54 cm and stop, physics off, actor on the item, a zombie dropped right on top leaves it at floor height; bottles still smash and lure. Each throwable is still one throw only (picking it up disables it for good, by design).
 - Zombie home distance is flat: `DistFromHome` uses `VectorLengthXY`, so in the spiral tower a zombie on one turn counts as home on any other turn. Their shuffle can send them up or down the whole stair.
 - In the NE tower's ground floor, the hero is in both `Ambience_StairTower` and `Ambience_Courtyard` (the courtyard box is square); the courtyard's full storm wins there.
 - StateTree setup traps (both hit in Phase 3): a null class in the tree's schema crashes the editor on StartLogic; condition nodes must read the controller from a "Context" category variable, not GetOuter.

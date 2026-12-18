@@ -2,7 +2,7 @@
 import pt, importlib, math; importlib.reload(pt)
 def scenario(T):
     yield 1; g=lambda o,p:o.get_editor_property(p); now=lambda: unreal.GameplayStatics.get_time_seconds(T.world())
-    h=T.hero(); ic=T.comp(h,G+'/Player/BPC_Interaction'); pt.setp(T.comp(h,G+'/Player/BPC_HeroHealth'),'MaxHits',999); zs={z.get_actor_label():z for z in T.all(G+'/AI/BP_Zombie_Shambler')}; doors={g(d,'DoorId'):d for d in T.all(G+'/Interact/BP_Door')}; stuck=[0]
+    h=T.hero(); ic=T.comp(h,G+'/Player/BPC_Interaction'); pt.setp(T.comp(h,G+'/Player/BPC_HeroHealth'),'Invincible',True); zs={z.get_actor_label():z for z in T.all(G+'/AI/BP_Zombie_Shambler')}; doors={g(d,'DoorId'):d for d in T.all(G+'/Interact/BP_Door')}; stuck=[0]
     for z in zs.values(): z.call_method('SetDormant',(True,))
     for k in ('Chapel','Cellar'): T.gm().call_method('UnlockDoor',(k,))
     P=lambda: tuple(round(v) for v in h.get_actor_location().to_tuple())

@@ -7,7 +7,7 @@
 #    LureLinger s (8), then walks home slowly. It drops the lure when it sees the hero up close (hunts) or hears the hero (normal
 #    noise), or when it is further than LureGiveUpDistance (3000) from home.
 # Rewrites OnSensed and ThinkSuspicious on BP_ShamblerController and Impact on BP_Throwable: re-run this after g10_zombie_ai,
-# p3_zombie, p3_hear or g14_throwtable bp.
+# p3_zombie, p3_hear or g14_throwtable bp. Then re-run g24_settle (it adds the landing fix to Impact).
 import re
 AI=G+'/AI'; z=load(AI+'/BP_Zombie_Shambler'); c=load(AI+'/BP_ShamblerController'); th=load(G+'/Interact/BP_Throwable'); ok=True
 # ---- throwable --------------------------------------------------------------------------------------

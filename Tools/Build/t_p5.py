@@ -1,3 +1,5 @@
+# OUT OF DATE since g25_health (2026-12-18): health is 100 points, a bite 20, wound at 40, no 45 s self-heal. This test still expects
+# death after two TakeHit calls and the RecoverSeconds self-heal; see t_health for the current checks.
 import pt, importlib; importlib.reload(pt)
 def scenario(T):
     yield 2

@@ -1,13 +1,13 @@
-# Query: the entries of a user-defined enum. ARGS: enum object path(s)
-for p in ARGS:
-    e = unreal.load_object(None, p)
-    log('%s: %s' % (p.rsplit('.', 1)[-1], [(i, str(unreal.EnumLibrary if False else e.get_display_name_text_by_index(i)) if hasattr(e, 'get_display_name_text_by_index') else '') for i in range(20)] if False else ''))
-    try:
-        n = unreal.UserDefinedEnumLibrary if False else None
-        names = []
-        for i in range(16):
-            try: names.append('%d:%s' % (i, unreal.EnumLibrary.get_display_name_by_index(e, i) if hasattr(unreal, 'EnumLibrary') else e.get_editor_property('display_name_map')))
-            except Exception: break
-        log(str(names))
-    except Exception as ex: log('err %s' % ex)
-    log(str([x for x in dir(e) if 'name' in x.lower() or 'enum' in x.lower()]))
+# Read-only: E_TorchState location/entries and any editor library that can rename user-defined enum entries.
+import unreal as u
+for a in unreal.EditorAssetLibrary.list_assets('/Game/CastleNews', True, False):
+    if a.split('.')[-1] == 'E_TorchState' or a.endswith('/E_TorchState'): log('ENUM ' + a)
+libs = [n for n in dir(u) if 'Enum' in n and ('Library' in n or 'Editor' in n)]
+log('LIBS ' + ' '.join(libs))
+e = [a for a in unreal.EditorAssetLibrary.list_assets('/Game/CastleNews', True, False) if a.split('/')[-1].split('.')[0] == 'E_TorchState']
+if e:
+    en = load(e[0]); log('TYPE %s' % en.get_class().get_name())
+    for lib in libs:
+        L = getattr(u, lib); log('%s: %s' % (lib, [m for m in dir(L) if not m.startswith('_')][:40]))
+    try: log('ENTRIES ' + str([u.EnumLibrary.get_display_name_by_index(en, i) for i in range(u.EnumLibrary.get_enum_count(en) if hasattr(u, 'EnumLibrary') else 4)]))
+    except Exception as x: log('entries? %s' % x)

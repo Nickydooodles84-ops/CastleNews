@@ -17,3 +17,6 @@ log('markers: '+' '.join('%s%s'%(m['name'],'' if m['name'] in have else '(MISSIN
 log('mesh assets missing: %s'%sorted({m['mesh'] for m in J['meshes'] if not EAL.does_asset_exist(G+'/Greybox/'+('Props/' if m['mesh'].startswith('SM_Prop_') else 'Kit/')+m['mesh'])}))
 log('other keys %s'%[k for k in J if k not in('meshes','markers')])
 for m in J['markers']: log('marker %s %s'%(m['name'],m.get('location_cm')))
+for n in ('Throne_Wall12_S_1.001',):
+    a = gb.get(n) or have.get(n)
+    log('%s: level mesh %s, layout mesh %s' % (n, a.static_mesh_component.static_mesh.get_name() if a else 'MISSING', L.get(n, {}).get('mesh')))

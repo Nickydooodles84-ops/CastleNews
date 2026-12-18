@@ -5,7 +5,7 @@ import pt, importlib, math; importlib.reload(pt)
 P_=ARGS[0] if ARGS else 'tw'
 def scenario(T):
     yield 1.5; g=lambda o,p:o.get_editor_property(p); now=lambda: unreal.GameplayStatics.get_time_seconds(T.world())
-    h=T.hero(); pt.setp(T.comp(h,G+'/Player/BPC_HeroHealth'),'MaxHits',999); stuck=[]
+    h=T.hero(); pt.setp(T.comp(h,G+'/Player/BPC_HeroHealth'),'Invincible',True); stuck=[]
     for z in T.all(G+'/AI/BP_Zombie_Shambler'): z.call_method('SetDormant',(True,))
     tc=T.comp(h,G+'/Player/Torch/BPC_TorchController')
     P=lambda: tuple(round(v) for v in h.get_actor_location().to_tuple())

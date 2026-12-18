@@ -5,7 +5,7 @@ import pt, importlib, math; importlib.reload(pt)
 P_=ARGS[0] if ARGS else 'dg'; C=(1000.0,-1000.0)
 def scenario(T):
     yield 1.5; g=lambda o,p:o.get_editor_property(p); now=lambda: unreal.GameplayStatics.get_time_seconds(T.world())
-    h=T.hero(); pt.setp(T.comp(h,G+'/Player/BPC_HeroHealth'),'MaxHits',999); doors={g(d,'DoorId'):d for d in T.all(G+'/Interact/BP_Door')}; stuck=[]; blocked=[]
+    h=T.hero(); pt.setp(T.comp(h,G+'/Player/BPC_HeroHealth'),'Invincible',True); doors={g(d,'DoorId'):d for d in T.all(G+'/Interact/BP_Door')}; stuck=[]; blocked=[]
     zs=T.all(G+'/AI/BP_Zombie_Shambler'); dz=[z for z in zs if z.get_actor_location().z<-500]
     T.log('zombies %d, in the dungeon %d at %s'%(len(zs),len(dz),[tuple(round(v) for v in z.get_actor_location().to_tuple()) for z in dz]))
     T.log('dungeon leash %s shuffle %s'%([round(g(z,'LeashRadius')) for z in dz],[round(g(z,'ShuffleRadius')) for z in dz]))
