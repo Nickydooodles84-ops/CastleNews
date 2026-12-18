@@ -96,7 +96,7 @@ if unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().
     for a in EA.get_all_level_actors():
         if a.get_actor_label() in ('Ambience_Courtyard', 'Ambience_Cellar'):
             shots = list(a.get_editor_property('OneShots')); h = load(AU + 'SFX_Zombie_HordeMoan2')
-            if h not in shots: shots.append(h); a.set_editor_property('OneShots', shots)
+            # horde moans removed again on request (g19_nohorde)
             log('%s one-shots %s' % (a.get_actor_label(), [s.get_name() for s in shots]))
     log('level saved %s' % unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level())
 log('audio assets %s' % sorted(p.split('.')[-1] for p in EAL.list_assets(AU, False, False) if '/SFX_' in p))
