@@ -286,6 +286,21 @@ Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old
   - **Speeds:** Walk1 (clip set 0) **27 cm/s**, Walk2 (set 1) **40 cm/s** (were 12 / 15; the README estimated about 20 / 40). Set in `BP_Zombie_Shambler` `WalkSpeedA/B` (ApplyVariant copies them to MaxWalkSpeed, PatrolSpeed and SearchSpeed) and in `ABP_Zombie`'s play-rate literals (rate = ground speed / clip speed, 0.75-1.5). Runs unchanged (170 / 115). There is no zombie BlendSpace (Idle/Walk/Run state machine), and the Walk/Run switch at 60/50 cm/s stays above both walks. `g8_zombie` and `g10_zombie_ai` now carry the new numbers, so re-running them keeps them.
   - **Foot sliding** (`t_footslide`: world speed of a planted foot along the walk; 37 zombies, 40 s): at 20, Walk1's planted feet slipped back 7 cm/s, so it went up to 27: median -0.8 cm/s. Walk2 at 40: median +1.8 cm/s, but with a wide spread (20-80% -12 to +26 cm/s) because the clip's own contact-foot speed varies through the step (`q_footspeed`: 35-59 cm/s). No single speed pins it; if it shows, fix it in the clip.
   - **Regression** (`t_horde zw`): 35 spawn from 7 spawners, 10 dormant, both clip sets in use; wander 6-40 cm/s at anim rate 0.75-1.0; furthest from home 235 cm; seen at 400 cm = alert, then run at 115; sneaking behind is not heard. Two checks differ from 2026-12-15 and do not involve the walk speeds: the zombie 680 cm away with the torch raised did not see the hero (sight/torch/dark night), and the walking hero passed at 50 cm/s (wounded limp, from the save slot) and was not heard. Not investigated further.
+- **Harder, a notch (2026-12-19; user: "perhaps too easy", chose chases, getting spotted, taking hits and healing, about +20-30% each).** `g34_difficulty` (`old` puts the values back, but not the apples; `cone=<deg>`). Read back with `q_difficulty`. Re-run it after `g10_zombie_ai`, `g25_health`, `g26_apple`, `g28_torch3` or `p1_player`: they write the old numbers.
+
+  | Value | Was | Now |
+  |---|---|---|
+  | Zombie run, clip set 0 / 1 (`RunSpeedA/B`; hero runs 200) | 170 / 115 | 210 / 165 (anim rate 1.24 / 1.43) |
+  | Hunt keeps going unseen (`LoseSightSeconds`; x0.5 Snuffed/Out) | 4 s | 5.5 s |
+  | Search last known spot (`GiveUpSeconds`) / chase leash (`GiveUpDistance`) | 9 s / 1500 | 12 s / 1900 |
+  | Seen within this = hunt and run (`ChaseRange`) | 600 | 750 |
+  | Sight: `SightMax`, perception radius / lose, half-angle | 900, 900 / 1100, 60 | 1050, 1050 / 1250, 72 |
+  | Torch `SightAlphaDefault` (sight Default / Raised / Snuffed / Out) | 0.6 (600 / 900 / 300 / 150) | 0.7 (780 / 1050 / 390 / 195) |
+  | Walking noise (`NoiseWalk`, heard about) | 0.25 (300 cm) | 0.33 (about 400 cm) |
+  | Bite (`AttackDamage`, bites to die), `AttackCooldown`, `AttackRange` | 20 (5), 2.5 s, 120 | 25 (4), 2.0 s, 135 |
+  | Apples: heal, count | 25, 8 | 15, 5 (removed `Apple_Kitchen_Barrel`, `Apple_Yard_Crate3`, `Apple_Cellar_Corner`) |
+
+  - Checked in PIE (`t_horde hdx`): run speeds 210 / 165 in play; raised torch at 680 cm is now spotted and chased at 165 (before: not seen); at 400 cm runs at 210. Sneaking 220 cm behind a zombie gets spotted in this test with the old values too, so it is not from this pass. Not investigated.
 - **Brick textures (18 Dec 2026 d).** `g32_bricks` is a project copy of the export's `castlenews_bricks_material_20261218d.py`. It differs in four ways, to match `g15_import`: Interchange FBX off, `convert_scene_unit` on, front X off, and the old simple collision removed before Use Complex Collision As Simple.
   - Textures in `Greybox/Textures/Bricks`: `T_CN_Brick_BaseColor` / `_Emissive` (sRGB, Default), `_ORM` (Masks, linear), `_Normal` (Normalmap, no green flip), all 2048. `Greybox/Materials/M_CN_Brick`: ORM R -> AO, G -> Roughness, B -> Metallic, plus normal and emissive.
   - The 8 kit meshes were reimported over their assets (same triangle counts and bounds). Slots on each: `GB_Wall` (WorldGridMaterial, as before: there is no GB_Wall material asset) and `M_CN_Brick`. No level actor overrides them, and the level was not touched.
