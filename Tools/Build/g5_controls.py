@@ -2,7 +2,7 @@
 # If a key in IMC_Default changes, change it in KEYS (and HINT / the prompt key) too.
 import cnui, importlib; importlib.reload(cnui)
 KEYS=[('Move','W A S D','Left stick'),('Look','Mouse','Right stick'),('Run','Hold Shift','Hold LB'),('Sneak (quiet)','Hold Ctrl','Press left stick'),('Jump','Space','D-pad up'),
- ('Use, open, hide, light torch','E','A'),('Stronger torch (burns faster)','Hold right mouse','Hold LT'),('Turn torch down (lasts longer)','C','B'),('Put out or light torch','Hold F','Hold Y'),
+ ('Use, open, hide, light torch','E','A'),('Stronger torch (burns faster)','Hold right mouse','Hold LT'),('Turn torch down (lasts longer)','C','B'),('Put out torch (relight at a fire)','Hold F','Hold Y'),
  ('Shove','Q','X'),('Throw (hold to aim)','Left mouse','RT'),('Read task scroll','Tab','View'),('Pause and controls','P or Esc','Menu')]
 HINT='Right mouse  stronger torch      C  turn torch down      E  use      P  all controls'
 PROMPTS={'BP_TaskItem':'Pick up','BP_HideSpot':'Hide','BP_Throwable':'Pick up','BP_Door':'Use door','BP_Fireplace':'Light torch'}

@@ -105,7 +105,7 @@ Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old
 - **Items picked up after the last checkpoint go back to where they were** when you die.
 - **Torch comes back with at least 35% fuel** after a respawn, so a bad save cannot leave you stuck in the dark.
 - **Chapel and cellar zombies start further from the doors**, because you respawn at those doors.
-- Checkpoints show no message; a small candle on the floor lights up. They can be reused after 20 s.
+- Checkpoints show no message; a small candle on the floor lights up (its light is off since 2026-12-20, see the chapel entry). They can be reused after 20 s.
 - **Task flow lives in `BP_CastleGameMode`**: `TaskIndex` + `TaskStage` (0 = king has not asked yet, 1 = task active). Adding a task = make a `BP_TaskData` asset and add it to `Tasks`.
 - **A task item only exists in the world while its task is active.**
 - **Entering the throne room saves, heals and refills the torch.** The king calls you over if a task is waiting, and notices if you carry the item.
@@ -301,6 +301,14 @@ Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old
   | Apples: heal, count | 25, 8 | 15, 5 (removed `Apple_Kitchen_Barrel`, `Apple_Yard_Crate3`, `Apple_Cellar_Corner`) |
 
   - Checked in PIE (`t_horde hdx`): run speeds 210 / 165 in play; raised torch at 680 cm is now spotted and chased at 165 (before: not seen); at 400 cm runs at 210. Sneaking 220 cm behind a zombie gets spotted in this test with the old values too, so it is not from this pass. Not investigated.
+- **Torch out means dark; only a fire relights it (2026-12-20, user).** `g37_torchout [head] [ctrl] [menu]`. Re-run after `g5_torch`, `g28_torch3 torch` or `g5_controls`.
+  - The light and flame already went off when Out; the yellow was `M_Torch_Head`'s constant emissive. Emissive is now x scalar parameter `Glow`, base colour fades to charcoal at 0. `BPC_TorchController.ApplyHeadGlow` (from `TorchUpdate`) sets Glow = CurFlame x fuel scale x `HeadGlowPerFlame` (2): Default 1, Raised 1.9, Snuffed 0.23, Out 0.
+  - Hold F (`ToggleSnuff`) only puts the torch out; when Out it says "The torch is out. Relight it at a fire." E at a fire or sconce (`RelightAtFire`) relights it. Hiding still puts it out and relights it on leaving: `OutByHide` remembers that the hero was hidden when it went out. Controls page row: "Put out torch (relight at a fire)".
+  - Checked in PIE (`t_torchoff`): head dark when Out; F again stays Out; fire relights; hide / unhide relights; burnt out and F stays Out.
+- **Outside near pitch black (2026-12-20, user).** `g38_outdark [moon lux] [sky light]`: `Moonlight` 0.4 -> 0.03 lux, Ultra Dynamic Sky `SkyLightIntensity` 1.0 -> 0.03 (its 'Captured Scene Sky Light'; the cubemap one stays 1.0 in play but changing it made no visible difference). Sconces, fires, the torch and lightning are unchanged. The gallery's moon beams through the windows are now very faint; the chapel's `BP_WindowMoon` is separate and unchanged.
+  - Measured (`t_outdark`, torch Out, mean brightness 0-255 via `mean.ps1`): courtyard looking north 8.2 -> 4.2, looking east (sconces and a fire in view) 26.8 -> 16.4.
+- **Real torch in the hand (2026-12-20, user).** `g39_torchmesh [off] [flame]` (default 12 25; `old` puts `SM_Torch` back). The user's import `/Game/Props/Torch/Torch` (from `FBX EXPORTS/Torch.fbx`, material `Props/Torch/TEX/TORCH1` with BaseColor / Normal / ORM; saved by the script) replaces `SM_Torch` on the hero's `Torch` component. The new mesh is centred (z -27..27, head z 15..27), so the component moves 12 cm along its own up axis (grip kept in `Saved/torch_grip.json`); `TorchFlame` z 46 -> 25, `TorchLight` z 70 -> 49 (same gaps as before). `TORCH1` has no emissive (the Substance emissive map is black), so the head is dark when Out and `M_Torch_Head`'s Glow no longer shows. Checked with `t_torchmesh` close-ups.
+  - Wall sconces too: `g40_sconcetorch` (`old` = back). `BP_Sconce`'s `Stick` gets the same mesh, moved 12 cm along its 20 degree lean (to (20.1, 0, 11.3)); `Flame` and `SconceLight` move 9 cm down that line (to (28.9, 0, 34.5) and (40.9, 0, 53.5)); originals in `Saved/sconce_torch.json`. `BP_Sconce_Interior` follows; every placed sconce shows it. Checked with `t_sconcelook` (Sconce_Dungeon_S, Sconce_Yard_Throne). Re-running `g6_torch` puts `SM_Torch` back: run `g40_sconcetorch` after it. Nothing uses `SM_Torch` now.
 - **Brick textures (18 Dec 2026 d).** `g32_bricks` is a project copy of the export's `castlenews_bricks_material_20261218d.py`. It differs in four ways, to match `g15_import`: Interchange FBX off, `convert_scene_unit` on, front X off, and the old simple collision removed before Use Complex Collision As Simple.
   - Textures in `Greybox/Textures/Bricks`: `T_CN_Brick_BaseColor` / `_Emissive` (sRGB, Default), `_ORM` (Masks, linear), `_Normal` (Normalmap, no green flip), all 2048. `Greybox/Materials/M_CN_Brick`: ORM R -> AO, G -> Roughness, B -> Metallic, plus normal and emissive.
   - The 8 kit meshes were reimported over their assets (same triangle counts and bounds). Slots on each: `GB_Wall` (WorldGridMaterial, as before: there is no GB_Wall material asset) and `M_CN_Brick`. No level actor overrides them, and the level was not touched.
@@ -312,6 +320,48 @@ Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old
   - Walk (`t_dungeon se`, real input): courtyard -> spiral down to the dungeon (z -708) -> loop -> back up past the yard -> gallery landing -> gallery -> Throne door -> throne room (z 892). Stuck 0 times, blocked nowhere.
   - `q_hole` (now takes `z=800`): ground-floor stairwell open 210-310 degrees with treads -25 to -275 under it, as on 17 Dec. Gallery level: landing at 780 from 100-160 degrees (top tread 775/750 at 170/180), stairwell open elsewhere. `q_spiraldoors`: dungeon 207-219, courtyard 132-153, gallery 144-171.
   - Gallery end (`q_galleryend`, rays across y -750 -> -450): sealed from `Gallery_Window_2` along `Gallery_Wall_End` to the tower at z 830-1180. Single 20 cm rays pass at z 1000 (x 600, 660, 920) and at the Court/Chapel wall seam (x 1060-1080): narrow see-through joints between the brick-wall pieces, not walkable gaps.
+
+- **Chapel stained glass, stray lights and pickups (20 Dec 2026; prompt `CLAUDE_CODE_PROMPT_chapel_20261220.md`, after the two Blender scripts).** `g35_chapel [lights] [layout] [import] [window] [moon] [pickups] [glass]`, plus `g35_fix` and `g35_kapple` (one-off moves, already applied). Level backup before any change: `Saved/LevelBackups/L_Greybox_Slice_2026-12-20_pre_chapel.umap`.
+  - **Floor lights (within 100 cm of the floor, `q_chapel20`).** The only ones that were not a torch, brazier, sconce or the hero's torch were the 4 checkpoint candles: `BP_Checkpoint` component `CandleLight` (36 cm up), placed as `Checkpoint_Throne` (0,-1600,800), `_Kitchen` (-1160,0,0), `_Chapel` (1160,0,0), `_Cellar` (0,1160,-300). Disabled in the BP (hidden, affects world off, intensity 0, no shadows), compiled; the placed four were set the same. The checkpoint still works, but its candle no longer lights (line "a small candle on the floor lights up" under Decisions is now out of date). Kept: `BP_Pickup_Apple` `Glow` (3 lm, 25 cm up; the apple's own glow), `BP_Throwable` `FireLight` (0 until lit), `Fire_Kitchen` (`BP_Fireplace`, a hearth), the hidden `PL_Accent_*`. No loose floor lights.
+  - **Biggest chapel light:** `Fire_Chapel` (`BP_Fireplace`, `FireLight` 500 lm, radius 420, at (1950,450,0), folder Gameplay/Fireplace). The user chose to delete the whole actor. Left alone: `Sconce_Chapel` (5 lm), the chapel checkpoint candle (now off, see above), hidden `PL_Accent_Altar` and the hidden `Shaft_Chapel_*` spots.
+  - **Layout delta** (`layout_delta_20261220.json`): removed `SM_Wall_4m_043` (SM_Wall_4m, 1800,600,0), `Chapel_Lancet_18_S` (SM_Wall_Lancet_4m, z 400), `Chapel_Wall8_S_2` (SM_Wall_4m, z 800), `Prop_Pew_6` (1640,290), `Prop_Pew_7` (1640,-290). Pews 0-5 now at x 1190 / 1455 / 1720, y ±275, yaw -90, scale (0.875,1,1): centre aisle 200 cm, side aisles about 125 cm, row gaps 185 cm, front pew to the altar step 80 cm.
+  - **Window mesh:** `Greybox/Kit/SM_Wall_StainedGlass_4x12m` imported with the kit settings (as `g33`): 1017 tris, 400 x 50 x 1200 cm, 1 UV channel, complex as simple. Slots: `GB_Wall` -> **`M_CN_Brick`** (there is no GB_Wall asset; the kit walls show M_CN_Brick), `GB_Lead` -> new `Greybox/Materials/GB_Lead` (base 0.03, metallic 0.6, roughness 0.5), `M_CN_StainedGlass` -> new `Greybox/Materials/M_CN_StainedGlass`. Placed as `Chapel_StainedGlass_18_S` (1800,600,0), folder Greybox/Chapel, static. Note: the glass pane is part of the complex collision, so traces and thrown items hit it.
+  - **`M_CN_StainedGlass`:** translucent, two-sided, surface lighting, does not cast shadows. A Custom HLSL node gives each lead diamond its own colour by rebuilding the Blender lattice from the UVs (lines at 60/120 degrees, 30 cm apart; UV 0..1 = the opening, x 0.6..3.4 m, z 1.5..10.6 m): about 30% red, 25% blue, 17% green, 16% amber, 12% pale, brightness cubed so most panes are dark. Parameters `GlassRed/Blue/Green/Amber`, `GlowStrength` 0.03 (emissive), `Opacity` 0.6. If the Blender lattice spacing or opening changes, change the HLSL constants in `g35_chapel` and run `g35_chapel glass`.
+  - **Moonlight through the window: `/Game/CastleNews/Env/BP_WindowMoon`**, placed as `WindowMoon_Chapel` (folder Lighting/Chapel) at (1905,2360,2382), 25 m out on the line window centre (2000,610,600) -> altar (2030,60,40); pitch -45.5, yaw -86.9. `Moon` spot: 2500 cd, attenuation 5000, cones 7/10, colour (150,181,255), source radius 0 (sharp lead shadows), shadows on, volumetric scattering 4, indirect 0.25. **Coloured light is faked:** three child spots `TintRed`, `TintBlue`, `TintAmber` (450 cd each, cones 6/9, shadowed) offset 40-170 cm from the moon spot, so each throws the lead pattern slightly shifted in its colour. UE 5.8 here cannot tint shadows natively: shadows are Virtual Shadow Maps (opaque only), ray-traced translucent shadows (`r.RayTracing.Shadows.Translucency`) are greyscale opacity only and RT shadows are off, and MegaLights is off. Lightning: `HookWeather` (BeginPlay) binds UDW's Lightning Flash Started to `OnLightningFlash`, which spikes all four lights to `FlashBoost` (5x) and fades over `FlashSeconds` (0.9 s, quadratic). PIE (`t_windowmoon`): 10 flashes in 20 s, each to about 11,700 cd. Tuning vars on the BP: `MoonCandela`, `TintCandela`, `FlashBoost`, `FlashSeconds`.
+  - **Volumetric fog: on since 20 Dec 2026 (user: "Turn on fog").** `g36_fog` sets `Ultra_Dynamic_Sky` > Use Volumetric Fog (the UDS toggle, so its construction script keeps the height fog's volumetric fog on; `g36_fog off` undoes it). At the old moon scattering of 4 the chapel filled with milky haze, so `Moon` volumetric scattering is now **0.5** (`g36_fog beam=<v>`; `g35_chapel moon` uses 0.5 too); the tint spots scatter 0. Result: a visible shaft from the window to the altar with the lead pattern still sharp (`chapel20/ch_door_fog2.jpg`); the courtyard is not washed out (`yard_fog.jpg`). Frame cost not measured this time (the 17 Dec numbers had volumetric fog at 0.6 ms).
+  - **Chapel nav** (`g2_nav`, then `q_chapelnav`; agent and hero capsule r 35, half-height 90): centre aisle, both side aisles, both back cross aisles, the gaps between rows 0-1 and 1-2, and row 2 to the altar step on both sides all path at straight-line length, and a hero-capsule sweep along each is clear. No gap is blocked.
+  - **Pickups** (existing classes only: `BP_Throwable` looks from `g23_yardthrow`, and `BP_Pickup_Apple` with `PickupId` = label). Labels `Pickup_<Room>_<Kind>_1`, Outliner `Pickups/<Room>`; each traced down onto its surface. All ground-floor ones path from the room on the navmesh (`q_chapelnav`); upstairs (throne, gallery: no navmesh by design) each is against a wall with room for the hero's capsule beside it. Apples now 11 (5 + one per room, none in the throne room).
+
+    | Room | Type | Location | Where |
+    |---|---|---|---|
+    | Courtyard | Apple | (-430,520,0) | east end of the cart |
+    | Courtyard | Rock | (300,535,6) | south foot of the well |
+    | Courtyard | Bone | (870,-620,22) | east side of crate 1 |
+    | Courtyard | Bottle | (-935,420,16) | west wall |
+    | Throne | Pot | (-540,-1450,816) | wall |
+    | Throne | Bone | (540,-1450,822) | wall |
+    | Throne | Bottle | (-540,-2120,816) | wall |
+    | Gallery | Pot | (100,-965,816) | wall |
+    | Gallery | Bottle | (420,-965,816) | wall |
+    | Gallery | Turnip | (-80,-650,809) | wall |
+    | Kitchen | Apple | (-1165,490,10) | floor, south side of the butcher block |
+    | Kitchen | Bottle | (-1660,70,106) | on the table |
+    | Kitchen | Turnip | (-1150,-480,9) | by the sacks |
+    | Kitchen | Pot | (-2010,-480,16) | by barrel K2 |
+    | Chapel | Apple | (2140,-240,30) | altar step |
+    | Chapel | Bone | (2140,250,52) | altar step |
+    | Chapel | Bottle | (2160,545,16) | SE corner under the window |
+    | Chapel | Pot | (1045,555,16) | SW corner by the door |
+    | Cellar | Apple | (450,1200,-190) | on barrel 4 |
+    | Cellar | Bottle | (-450,2050,-174) | on barrel 0 |
+    | Cellar | Pot | (370,2060,-284) | floor |
+    | Cellar | Turnip | (420,1460,-291) | floor |
+    | Dungeon | Apple | (285,-1400,-800) | east pillar |
+    | Dungeon | Bone | (-285,-1400,-778) | west pillar |
+    | Dungeon | Rock | (520,-1750,-794) | SE corner |
+    | Dungeon | Pot | (-540,-1090,-784) | NW corner |
+
+  - Screenshots: `Saved/Screenshots/chapel20/` `ch_door_final`, `ch_altar_final`, `ch_glass3` (editor view, no game exposure, so the floor patch reads hotter than in play), `Saved/Screenshots/WindowsEditor/wm_calm.png` (PIE).
 
 ## Asset names
 - `/Game/CastleNews/Player/BPC_HeroMovement`: speeds, sneak, noise, close-camera hiding. Tick `DebugNoise` to see noise spheres.
@@ -383,6 +433,8 @@ Source: `E:/BLEM/CastleNews/EXPORT/Greybox` (README_import.md, layout.json). Old
 - No packaged build has been made. The shell was checked in a standalone game process run from the editor build.
 - Controller input was checked with simulated gamepad events, not a physical pad.
 - `Prop_Banquet_Table` is sunk 67 cm into the floor in layout.json and cuts into the dais step, so it reads as a low slab. Looks like an accident in Blender; placed as exported.
-- Chapel carpet is 240 cm wide but the aisle is 180 cm, so it runs 30 cm under the pews on each side.
+- Chapel carpet is 240 cm wide but the aisle is 200 cm (since 2026-12-20), so it runs 20 cm under the pews on each side.
+- A `BP_Brazier` actor sits at (0,0,-4850) with no Outliner folder and 1500 lm, far below the castle (found 2026-12-20, not touched).
+- Chapel: the front pews are 80 cm from the altar step (the hero fits, r 35); the window's glass pane is in its collision.
 - `HideSpot_2` marker (0,600) is now at the top of the cellar stairs. Nothing uses it.
 - The v1 backup level shares the re-imported meshes, so it shows v2 versions of them.
